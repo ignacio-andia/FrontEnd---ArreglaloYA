@@ -75,6 +75,11 @@ export class NotificationsPageComponent {
   protected readonly markingAll = signal(false);
   protected readonly actionError = signal<string | null>(null);
 
+  constructor() {
+    // Si se entra directo a la página, el contador también queda al día.
+    this.store.refresh();
+  }
+
   protected showAll(): void {
     this.navigate({ filtro: null, pagina: null });
   }
