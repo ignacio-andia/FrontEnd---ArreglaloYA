@@ -15,7 +15,10 @@
     </button>
     <a class="shell__brand" routerLink="/">ArreglaloYA</a>
     <span class="shell__area">{{ areaLabel() }}</span>
-    <app-user-menu class="shell__user" />
+    <div class="shell__actions">
+      <ng-content select="[shellActions]" />
+      <app-user-menu class="shell__user" />
+    </div>
   </header>
 
   <nav

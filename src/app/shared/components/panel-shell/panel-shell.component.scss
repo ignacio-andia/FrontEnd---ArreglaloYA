@@ -120,3 +120,9 @@
     padding: tokens.$space-8;
   }
 }
+.shell__actions {
+  display: flex;
+  align-items: center;
+  gap: tokens.$space-2;
+  margin-left: auto;
+}
