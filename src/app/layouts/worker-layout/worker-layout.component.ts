@@ -28,6 +28,7 @@ export class WorkerLayoutComponent {
     { label: 'Mis ofertas', path: '/trabajador/ofertas' },
     { label: 'Trabajos asignados', path: '/trabajador/trabajos' },
     { label: 'Mi perfil', path: '/trabajador/perfil' },
+        { label: 'Notificaciones', path: '/trabajador/notificaciones' },
     { label: 'Mi cuenta', path: '/trabajador/mi-cuenta' },
   ];
 }

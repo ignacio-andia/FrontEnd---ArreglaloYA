@@ -35,6 +35,7 @@ export class ClientLayoutComponent {
     { label: 'Publicar pedido', path: '/cliente/publicar-pedido' },
     { label: 'Ofertas recibidas', path: '/cliente/ofertas' },
     { label: 'Buscar trabajadores', path: '/cliente/buscar-trabajadores' },
+        { label: 'Notificaciones', path: '/cliente/notificaciones' },
     { label: 'Mi cuenta', path: '/cliente/mi-cuenta' },
     this.hasWorkerRole()
       ? { label: 'Mi perfil de trabajador', path: '/trabajador/perfil' }

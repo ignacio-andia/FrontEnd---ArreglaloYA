@@ -27,6 +27,7 @@ export class AdminLayoutComponent {
     { label: 'Usuarios', path: null },
     { label: 'Bitácora', path: '/admin/bitacora' },
     { label: 'Reportes', path: '/admin/reportes' },
+    { label: 'Notificaciones', path: '/admin/notificaciones' },
     { label: 'Mi cuenta', path: '/admin/mi-cuenta' },
   ];
 }
