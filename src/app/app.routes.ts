@@ -80,6 +80,13 @@ export const routes: Routes = [
         path: 'mi-cuenta',
         loadChildren: () => import('./features/users/users.routes').then((m) => m.ACCOUNT_ROUTES),
       },
+            {
+        path: 'notificaciones',
+        loadChildren: () =>
+          import('./features/notifications/notifications.routes').then(
+            (m) => m.NOTIFICATIONS_ROUTES,
+          ),
+      },
       {
         path: 'mis-pedidos',
         loadChildren: () =>
@@ -129,6 +136,13 @@ export const routes: Routes = [
       {
         path: 'mi-cuenta',
         loadChildren: () => import('./features/users/users.routes').then((m) => m.ACCOUNT_ROUTES),
+      },
+            {
+        path: 'notificaciones',
+        loadChildren: () =>
+          import('./features/notifications/notifications.routes').then(
+            (m) => m.NOTIFICATIONS_ROUTES,
+          ),
       },
       {
         path: 'pedidos',
@@ -207,6 +221,13 @@ export const routes: Routes = [
       {
         path: 'mi-cuenta',
         loadChildren: () => import('./features/users/users.routes').then((m) => m.ACCOUNT_ROUTES),
+      },
+            {
+        path: 'notificaciones',
+        loadChildren: () =>
+          import('./features/notifications/notifications.routes').then(
+            (m) => m.NOTIFICATIONS_ROUTES,
+          ),
       },
     ],
   },

@@ -1,0 +1,99 @@
+<section class="offers" aria-labelledby="notifications-title">
+  <h1 id="notifications-title" class="offers__title">Notificaciones</h1>
+  <p class="offers__intro">
+    Avisos sobre tus pedidos, ofertas, pagos, reclamos y tu perfil. Los más recientes aparecen
+    primero.
+  </p>
+
+  <div class="notifications__toolbar">
+    <div class="notifications__tabs" role="group" aria-label="Filtrar notificaciones">
+      <button
+        type="button"
+        class="notifications__tab"
+        [attr.aria-pressed]="!onlyUnread()"
+        (click)="showAll()"
+      >
+        Todas
+      </button>
+      <button
+        type="button"
+        class="notifications__tab"
+        [attr.aria-pressed]="onlyUnread()"
+        (click)="showUnread()"
+      >
+        No leídas ({{ unread() }})
+      </button>
+    </div>
+    <button
+      type="button"
+      class="offers__secondary"
+      [disabled]="markingAll() || unread() === 0"
+      (click)="markAllAsRead()"
+    >
+      {{ markingAll() ? 'Marcando…' : 'Marcar todas como leídas' }}
+    </button>
+  </div>
+
+  @if (actionError(); as message) {
+    <p class="offers__error" role="alert">{{ message }}</p>
+  }
+
+  @if (notifications.isLoading() && !notifications.hasValue()) {
+    <app-loading-state message="Cargando las notificaciones…" />
+  } @else if (errorMessage(); as message) {
+    <app-error-alert [message]="message" (retry)="notifications.reload()" />
+  } @else if (items().length === 0) {
+    <app-empty-state
+      [heading]="
+        page() > 1
+          ? 'No hay notificaciones en esta página.'
+          : onlyUnread()
+            ? 'No tienes notificaciones sin leer.'
+            : 'Todavía no tienes notificaciones.'
+      "
+    />
+  } @else {
+    <ul class="notifications__list">
+      @for (notification of items(); track notification.id) {
+        <li class="notification" [class.notification--unread]="notification.readAt === null">
+          <div class="notification__head">
+            <h2 class="notification__title">
+              @if (notification.readAt === null) {
+                <span class="notification__dot" aria-hidden="true"></span>
+                <span class="notification__sr">Sin leer: </span>
+              }
+              {{ notification.title }}
+            </h2>
+            <time class="notification__date" [attr.datetime]="notification.createdAt">
+              {{ notification.createdAt | date: 'dd/MM/yyyy HH:mm' : timezone }}
+            </time>
+          </div>
+          <p class="notification__message">{{ notification.message }}</p>
+          @if (notification.readAt === null) {
+            <button
+              type="button"
+              class="notification__mark"
+              [disabled]="markingId() === notification.id"
+              (click)="markAsRead(notification)"
+            >
+              {{ markingId() === notification.id ? 'Marcando…' : 'Marcar como leída' }}
+            </button>
+          }
+        </li>
+      }
+    </ul>
+
+    @if (meta(); as current) {
+      @if (current.totalPages > 1) {
+        <app-paginator
+          label="Páginas de notificaciones"
+          [page]="current.page"
+          [totalPages]="current.totalPages"
+          [total]="current.total"
+          [busy]="notifications.isLoading()"
+          (pageChange)="goToPage($event)"
+        />
+      }
+    }
+  }
+</section>
