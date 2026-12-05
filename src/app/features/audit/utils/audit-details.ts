@@ -83,6 +83,18 @@ export function describeAuditDetails({ details }: Pick<AuditLog, 'details'>): st
       : documentType;
     lines.push(`Tipo de documento: ${label}`);
   }
+  // Moderación de una calificación (RF-44 A1, RF-46 A1).
+  const decision = text(details['decision']);
+  if (decision !== null) {
+    lines.push(`Decisión: ${decision}`);
+  }
+  if (typeof details['rating'] === 'number') {
+    lines.push(`Puntaje: ${details['rating']} de 5`);
+  }
+  const terms = details['flaggedTerms'];
+  if (Array.isArray(terms) && terms.length > 0) {
+    lines.push(`Palabras marcadas: ${terms.join(', ')}`);
+  }
   const orderId = text(details['orderId']);
   if (orderId !== null) {
     lines.push(`Pedido: ${orderId.slice(0, 8)}`);

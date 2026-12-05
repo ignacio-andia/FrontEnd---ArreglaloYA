@@ -110,6 +110,11 @@ describe('audit log', () => {
         details: { orderId: '12345678-abc', fromStatus: 'ABIERTO', toStatus: 'EN_REVISION' },
       }),
     ).toEqual(['Estado: Abierto → En revisión', 'Pedido: 12345678']);
+    expect(
+      describeAuditDetails({
+        details: { decision: 'Se mantiene visible', rating: 2, flaggedTerms: ['tarado'] },
+      }),
+    ).toEqual(['Decisión: Se mantiene visible', 'Puntaje: 2 de 5', 'Palabras marcadas: tarado']);
     expect(describeAuditDetails({ details: null })).toEqual([]);
   });
 });

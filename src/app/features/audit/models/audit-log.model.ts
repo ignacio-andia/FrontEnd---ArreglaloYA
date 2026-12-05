@@ -33,6 +33,7 @@ export const AUDIT_ENTITY_TYPES = [
   'PERFIL_TRABAJADOR',
   'SOLICITUD_CAMBIO_ZONA',
   'RECLAMO',
+  'CALIFICACION',
   'USUARIO',
 ] as const;
 export type AuditEntityType = (typeof AUDIT_ENTITY_TYPES)[number];
@@ -43,6 +44,7 @@ export const AUDIT_ENTITY_LABELS: Readonly<Record<AuditEntityType, string>> = {
   PERFIL_TRABAJADOR: 'Perfil de trabajador',
   SOLICITUD_CAMBIO_ZONA: 'Solicitud de cambio de zona',
   RECLAMO: 'Reclamo',
+  CALIFICACION: 'Calificación',
   USUARIO: 'Cuenta',
 };
 
