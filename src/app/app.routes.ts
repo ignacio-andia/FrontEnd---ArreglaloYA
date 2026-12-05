@@ -181,6 +181,13 @@ export const routes: Routes = [
           ),
       },
       {
+        path: 'cambios-de-zona',
+        loadChildren: () =>
+          import('./features/zone-changes/zone-changes.routes').then(
+            (m) => m.ADMIN_ZONE_CHANGES_ROUTES,
+          ),
+      },
+      {
         path: 'pedidos',
         loadChildren: () =>
           import('./features/orders/orders.routes').then((m) => m.ADMIN_ORDERS_ROUTES),

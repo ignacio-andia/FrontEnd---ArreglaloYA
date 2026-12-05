@@ -1,0 +1,55 @@
+<div class="decision__actions">
+  <button
+    type="button"
+    class="decision__button"
+    [disabled]="sending() || refreshing()"
+    (click)="ask('APROBADA')"
+  >
+    Aprobar cambio
+  </button>
+  <button
+    type="button"
+    class="decision__button decision__button--danger"
+    [disabled]="sending() || refreshing()"
+    (click)="ask('RECHAZADA')"
+  >
+    Rechazar
+  </button>
+</div>
+
+<app-confirm-dialog
+  [heading]="dialog()?.heading ?? ''"
+  [confirmLabel]="dialog()?.confirm ?? 'Confirmar'"
+  dismissLabel="Volver"
+  titleId="zone-decision-title"
+  [tone]="dialog()?.destructive ? 'danger' : 'primary'"
+  [open]="selected() !== null"
+  [busy]="sending()"
+  (confirmed)="confirm()"
+  (cancelled)="close()"
+>
+  <p>{{ dialog()?.explanation }}</p>
+  <div class="field">
+    <label class="field__label" for="zone-decision-comment">
+      {{ commentRequired() ? 'Motivo del rechazo' : 'Comentario' }}
+      @if (!commentRequired()) {
+        <span class="field__optional">(opcional)</span>
+      }
+    </label>
+    <textarea
+      id="zone-decision-comment"
+      class="field__input"
+      rows="4"
+      [formControl]="comment"
+      [attr.aria-required]="commentRequired() ? 'true' : null"
+      [attr.aria-invalid]="commentError() ? 'true' : null"
+      aria-describedby="zone-decision-comment-hint"
+    ></textarea>
+    @if (commentError(); as message) {
+      <p class="field__error" role="alert">{{ message }}</p>
+    }
+    <p id="zone-decision-comment-hint" class="field__hint">
+      Hasta {{ maxLength }} caracteres. El trabajador lo verá.
+    </p>
+  </div>
+</app-confirm-dialog>
