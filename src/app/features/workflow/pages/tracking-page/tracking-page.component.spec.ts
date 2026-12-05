@@ -4,6 +4,7 @@ import { ORDER_ID, page, received, setupOfferPage } from '../../../offers/testin
 import { OrderStatus } from '../../../orders/models/order.model';
 import { overview, receipts } from '../../../payments/testing/payments.fixtures';
 import { event, timeline, workflow } from '../../testing/workflow.fixtures';
+import { ignoreReviewRequests } from '../../../reviews/testing/reviews.fixtures';
 
 const ACCEPTED = received({ status: 'ACEPTADA' });
 
@@ -18,6 +19,7 @@ describe('TrackingPageComponent', () => {
   });
 
   afterEach(() => {
+    ignoreReviewRequests(view.http);
     view.http.verify();
     sessionStorage.clear();
   });

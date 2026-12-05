@@ -4,6 +4,7 @@ import { OrderStatus } from '../../../orders/models/order.model';
 import { assignedOrder, event, timeline, workflow } from '../../testing/workflow.fixtures';
 import { overview, receipts } from '../../../payments/testing/payments.fixtures';
 import { ASSIGNED_JOBS_ROUTES } from '../../workflow.routes';
+import { ignoreReviewRequests } from '../../../reviews/testing/reviews.fixtures';
 
 const ACCEPTED = offer({ status: 'ACEPTADA' });
 const CONTACT = {
@@ -24,6 +25,7 @@ describe('JobPageComponent', () => {
   });
 
   afterEach(() => {
+    ignoreReviewRequests(view.http);
     view.http.verify();
     sessionStorage.clear();
   });

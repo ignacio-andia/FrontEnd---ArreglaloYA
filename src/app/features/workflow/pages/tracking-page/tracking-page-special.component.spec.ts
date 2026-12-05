@@ -9,6 +9,7 @@ import { ownerOrder } from '../../../orders/testing/order.fixtures';
 import { overview, receipts } from '../../../payments/testing/payments.fixtures';
 import { Workflow } from '../../models/workflow.model';
 import { event, timeline, workflow } from '../../testing/workflow.fixtures';
+import { ignoreReviewRequests } from '../../../reviews/testing/reviews.fixtures';
 
 const ACCEPTED = received({ status: 'ACEPTADA' });
 const WORKFLOW = `orders/${ORDER_ID}/workflow`;
@@ -43,6 +44,7 @@ describe('TrackingPageComponent: special situations', () => {
   });
 
   afterEach(() => {
+    ignoreReviewRequests(view.http);
     view.http.verify();
     sessionStorage.clear();
   });

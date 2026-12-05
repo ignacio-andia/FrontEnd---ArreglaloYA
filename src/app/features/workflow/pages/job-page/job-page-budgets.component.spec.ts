@@ -8,6 +8,7 @@ import { overview, receipts } from '../../../payments/testing/payments.fixtures'
 import { AdditionalBudget } from '../../models/workflow.model';
 import { assignedOrder, event, timeline, workflow } from '../../testing/workflow.fixtures';
 import { ASSIGNED_JOBS_ROUTES } from '../../workflow.routes';
+import { ignoreReviewRequests } from '../../../reviews/testing/reviews.fixtures';
 
 const ACCEPTED = offer({ status: 'ACEPTADA', requiresVisit: false, visitCost: null });
 const CONTACT = {
@@ -47,6 +48,7 @@ describe('JobPageComponent: additional budgets', () => {
   });
 
   afterEach(() => {
+    ignoreReviewRequests(view.http);
     view.http.verify();
     sessionStorage.clear();
   });

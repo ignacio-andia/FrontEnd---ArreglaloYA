@@ -15,6 +15,7 @@ import {
 import { Visit, Workflow } from '../../models/workflow.model';
 import { assignedOrder, event, timeline, workflow } from '../../testing/workflow.fixtures';
 import { ASSIGNED_JOBS_ROUTES } from '../../workflow.routes';
+import { ignoreReviewRequests } from '../../../reviews/testing/reviews.fixtures';
 
 const WITH_VISIT = offer({ status: 'ACEPTADA', requiresVisit: true, visitCost: '30.00' });
 const FREE_VISIT = offer({ status: 'ACEPTADA', requiresVisit: true, visitCost: '0.00' });
@@ -80,6 +81,7 @@ describe('JobPageComponent: visit and its payment', () => {
   });
 
   afterEach(() => {
+    ignoreReviewRequests(view.http);
     view.http.verify();
     sessionStorage.clear();
     vi.restoreAllMocks();
