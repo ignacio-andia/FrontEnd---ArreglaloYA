@@ -1,0 +1,31 @@
+@use 'tokens';
+
+.rating__form {
+  display: grid;
+  gap: tokens.$space-2;
+}
+
+.rating__label {
+  font-weight: tokens.$font-weight-semibold;
+}
+
+.rating__textarea {
+  width: 100%;
+  padding: tokens.$space-2 tokens.$space-3;
+  border: 1px solid var(--color-border);
+  border-radius: tokens.$radius-md;
+  font: inherit;
+  resize: vertical;
+}
+
+.rating__counter {
+  justify-self: end;
+  font-size: 0.875rem;
+}
+
+.rating__comment {
+  margin: 0;
+  padding-left: tokens.$space-3;
+  border-left: 3px solid var(--color-border);
+  font-style: italic;
+}

@@ -13,6 +13,7 @@ import { WhatsappContactComponent } from '../../../offers/components/whatsapp-co
 import { formatDuration } from '../../../offers/models/offer.model';
 import { OffersApiService } from '../../../offers/services/offers-api.service';
 import { ClaimPanelComponent } from '../../../claims/components/claim-panel/claim-panel.component';
+import { OrderRatingComponent } from '../../../reviews/components/order-rating/order-rating.component';
 import { PaymentsSectionComponent } from '../../../payments/components/payments-section/payments-section.component';
 import { WorkerProfileApiService } from '../../../worker-profile/services/worker-profile-api.service';
 import {
@@ -33,6 +34,7 @@ import {
 } from '../../models/workflow.model';
 import { ServiceWorkStore } from '../../services/service-work.store';
 
+
 const AGREEMENT_ERROR = 'No se pudo consultar el acuerdo.';
 const ELIGIBILITY_ERROR = 'No se pudo comprobar su perfil de trabajador.';
 
@@ -52,6 +54,7 @@ const ELIGIBILITY_ERROR = 'No se pudo comprobar su perfil de trabajador.';
     AssignedOrderComponent,
     EmptyStateComponent,
     ClaimPanelComponent,
+    OrderRatingComponent,
     ErrorAlertComponent,
     LoadingStateComponent,
     PaymentsSectionComponent,
