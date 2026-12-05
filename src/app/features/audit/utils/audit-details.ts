@@ -35,8 +35,11 @@ const CAUSE_LABELS: Readonly<Record<string, string>> = {
   SUSPENSION_CUENTA: 'suspensión de la cuenta',
 };
 
-const text = (value: unknown): string | null =>
-  typeof value === 'string' && value !== '' ? value : null;
+const text = (value: unknown): string | null => {
+  if (typeof value === 'boolean') return value ? 'Sí' : 'No';
+  if (Array.isArray(value)) return value.map(String).join(', ');
+  return typeof value === 'string' && value !== '' ? value : null;
+};
 
 const shown = (value: unknown): string | null =>
   typeof value === 'number' ? String(value) : text(value);
@@ -53,7 +56,10 @@ const status = (value: unknown): string | null => {
  * Detalles de una entrada como frases. Solo muestra los datos legibles que documenta el
  * contrato; los identificadores internos se omiten.
  */
-export function describeAuditDetails({ details }: Pick<AuditLog, 'details'>): string[] {
+export function describeAuditDetails(
+  { details }: Pick<AuditLog, 'details'>,
+  omitComparedFields = false,
+): string[] {
   if (details === null) {
     return [];
   }
@@ -68,12 +74,15 @@ export function describeAuditDetails({ details }: Pick<AuditLog, 'details'>): st
         : `Versión: ${details['version']}`,
     );
   }
+  const after = record(details['after']);
   // Solo los campos que cambiaron; los criterios de recomendación, en el orden del formulario.
   const settingsOrder = Object.keys(SETTINGS_LABELS);
-  const changes = Object.entries(record(details['after']))
+  const changes = Object.entries(after)
     .filter(([key, value]) => shown(before[key]) !== shown(value))
     .sort(([a], [b]) => settingsOrder.indexOf(a) - settingsOrder.indexOf(b));
   for (const [key, value] of changes) {
+    // La pantalla ya los muestra en la tabla comparativa.
+    if (omitComparedFields) continue;
     const label = FIELD_LABELS[key] ?? SETTINGS_LABELS[key] ?? key;
     lines.push(`${label}: ${shown(before[key]) ?? 'sin dato'} → ${shown(value) ?? 'sin dato'}`);
   }
@@ -85,6 +94,7 @@ export function describeAuditDetails({ details }: Pick<AuditLog, 'details'>): st
   }
 
   for (const [key, label] of Object.entries(FIELD_LABELS)) {
+    if (omitComparedFields && (key in before || key in after)) continue;
     const value = text(details[key]);
     if (value !== null) {
       lines.push(`${label}: ${value}`);
