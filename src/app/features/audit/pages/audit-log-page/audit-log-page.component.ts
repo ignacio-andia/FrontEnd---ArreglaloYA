@@ -29,6 +29,7 @@ const RANGE_ERROR = 'La fecha inicial no puede ser posterior a la final.';
 const ENTITY_PATHS: Partial<Record<AuditLog['entityType'], string>> = {
   PERFIL_TRABAJADOR: '/admin/trabajadores',
   RECLAMO: '/admin/reclamos',
+  USUARIO: '/admin/usuarios',
 };
 
 /**
@@ -103,12 +104,15 @@ export class AuditLogPageComponent {
           ...entry,
           lines: describeAuditDetails(entry, true),
           changes: auditChanges(entry.details),
-          operationLabel: ({
-            ASIGNACION_ROL: 'Asignación de rol',
-            REVOCACION_ROL: 'Revocación de rol',
-            EDICION_CUENTA: 'Edición administrativa de cuenta',
-            REASIGNACION_ZONA: 'Reasignación de zona',
-          } as Record<string, string>)[String(entry.details?.['operation'] ?? '')],
+          operationLabel: (
+            {
+              ASIGNACION_ROL: 'Asignación de rol',
+              REVOCACION_ROL: 'Revocación de rol',
+              EDICION_CUENTA: 'Edición administrativa de cuenta',
+              CREACION_ADMINISTRADOR: 'Creación de cuenta de administrador',
+              REASIGNACION_ZONA: 'Reasignación de zona',
+            } as Record<string, string>
+          )[String(entry.details?.['operation'] ?? '')],
           path: ENTITY_PATHS[entry.entityType],
         }))
       : [],
