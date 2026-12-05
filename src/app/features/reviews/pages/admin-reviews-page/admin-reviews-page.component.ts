@@ -99,7 +99,8 @@ export class AdminReviewsPageComponent {
           this.notice.set('La calificación quedó oculta.');
           this.reviews.reload();
         },
-        error: (error: unknown) => this.actionError.set(apiErrorMessages(error, HIDE_ERROR).join(' ')),
+        error: (error: unknown) =>
+          this.actionError.set(apiErrorMessages(error, HIDE_ERROR).join(' ')),
       });
   }
 

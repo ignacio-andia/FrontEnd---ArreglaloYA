@@ -1,8 +1,8 @@
 <section class="offers" aria-labelledby="received-reviews-title">
   <h1 id="received-reviews-title" class="offers__title">Mis calificaciones</h1>
   <p class="offers__intro">
-    Las calificaciones que recibiste de las otras partes de tus pedidos, de la más reciente a la
-    más antigua.
+    Las calificaciones que recibiste de las otras partes de tus pedidos, de la más reciente a la más
+    antigua.
   </p>
 
   @if (reviews.isLoading() && !reviews.hasValue()) {
@@ -11,12 +11,20 @@
     <app-error-alert [message]="message" (retry)="reviews.reload()" />
   } @else if (items().length === 0) {
     <app-empty-state
-      [heading]="page() > 1 ? 'No hay calificaciones en esta página.' : 'Todavía no recibiste calificaciones.'"
+      [heading]="
+        page() > 1
+          ? 'No hay calificaciones en esta página.'
+          : 'Todavía no recibiste calificaciones.'
+      "
     />
   } @else {
     @if (meta(); as current) {
       <p class="offers__muted">
-        {{ current.total === 1 ? '1 calificación recibida' : current.total + ' calificaciones recibidas' }}
+        {{
+          current.total === 1
+            ? '1 calificación recibida'
+            : current.total + ' calificaciones recibidas'
+        }}
       </p>
     }
     <ul class="offers__list">

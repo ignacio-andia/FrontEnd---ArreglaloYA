@@ -51,7 +51,9 @@
         </div>
       </form>
     } @else {
-      <p class="offers__muted">{{ status.reason ?? 'Todavía no se puede calificar este pedido.' }}</p>
+      <p class="offers__muted">
+        {{ status.reason ?? 'Todavía no se puede calificar este pedido.' }}
+      </p>
     }
   }
 </section>

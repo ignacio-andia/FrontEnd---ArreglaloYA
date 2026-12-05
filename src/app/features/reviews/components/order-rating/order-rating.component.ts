@@ -90,7 +90,8 @@ export class OrderRatingComponent {
           this.sent.set(true);
           this.mine.reload();
         },
-        error: (error: unknown) => this.sendError.set(apiErrorMessages(error, SEND_ERROR).join(' ')),
+        error: (error: unknown) =>
+          this.sendError.set(apiErrorMessages(error, SEND_ERROR).join(' ')),
       });
   }
 }

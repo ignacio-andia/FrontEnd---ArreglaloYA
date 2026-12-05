@@ -46,7 +46,7 @@ export function myStatus(overrides: Partial<MyReviewStatus> = {}): MyReviewStatu
  * pruebas del seguimiento y del trabajo no tratan de eso: se responde antes de `verify()`.
  */
 export function ignoreReviewRequests(http: HttpTestingController): void {
-    for (const request of http.match((r) => /\/orders\/[^/]+\/reviews\/mine$/.test(r.url))) {
+  for (const request of http.match((r) => /\/orders\/[^/]+\/reviews\/mine$/.test(r.url))) {
     // Una consulta que la página canceló al recargar ya no se puede responder.
     if (!request.cancelled) {
       request.flush(myStatus({ canReview: false }));

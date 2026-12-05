@@ -34,7 +34,6 @@ import {
 } from '../../models/workflow.model';
 import { ServiceWorkStore } from '../../services/service-work.store';
 
-
 const AGREEMENT_ERROR = 'No se pudo consultar el acuerdo.';
 const ELIGIBILITY_ERROR = 'No se pudo comprobar su perfil de trabajador.';
 
