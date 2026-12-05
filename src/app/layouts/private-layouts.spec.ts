@@ -61,6 +61,7 @@ const cases: LayoutCase[] = [
       ['Pedidos', '/admin/pedidos'],
       ['Categorías', '/admin/categorias'],
       ['Zonas', '/admin/zonas'],
+      ['Calificaciones', '/admin/calificaciones'],
       ['Bitácora', '/admin/bitacora'],
       ['Reportes', '/admin/reportes'],
       ['Mi cuenta', '/admin/mi-cuenta'],

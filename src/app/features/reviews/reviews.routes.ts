@@ -11,3 +11,15 @@ export const RECEIVED_REVIEWS_ROUTES: Routes = [
       ),
   },
 ];
+
+/** Moderación de calificaciones (RF-46 A1). Se monta en `/admin/calificaciones`. */
+export const ADMIN_REVIEWS_ROUTES: Routes = [
+  {
+    path: '',
+    title: 'Calificaciones | Administración | ArreglaloYA',
+    loadComponent: () =>
+      import('./pages/admin-reviews-page/admin-reviews-page.component').then(
+        (m) => m.AdminReviewsPageComponent,
+      ),
+  },
+];

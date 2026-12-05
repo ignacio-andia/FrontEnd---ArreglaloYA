@@ -204,6 +204,11 @@ export const routes: Routes = [
         path: 'bitacora',
         loadChildren: () => import('./features/audit/audit.routes').then((m) => m.AUDIT_ROUTES),
       },
+            {
+        path: 'calificaciones',
+        loadChildren: () =>
+          import('./features/reviews/reviews.routes').then((m) => m.ADMIN_REVIEWS_ROUTES),
+      },
       {
         path: 'reportes',
         loadChildren: () =>
