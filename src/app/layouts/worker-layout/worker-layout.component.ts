@@ -25,7 +25,7 @@ export class WorkerLayoutComponent {
     { label: 'Pedidos disponibles', path: '/trabajador/pedidos' },
     { label: 'Mis ofertas', path: '/trabajador/ofertas' },
     { label: 'Trabajos asignados', path: '/trabajador/trabajos' },
-        { label: 'Mis calificaciones', path: '/trabajador/calificaciones' },
+    { label: 'Mis calificaciones', path: '/trabajador/calificaciones' },
     { label: 'Mi perfil', path: '/trabajador/perfil' },
     { label: 'Mi cuenta', path: '/trabajador/mi-cuenta' },
   ];
