@@ -26,14 +26,29 @@ export class ReviewsApiService {
     return this.http.get<PaginatedResponse<Review>>(apiUrl('reviews', 'received'), { params });
   }
 
-  /** Todas las calificaciones, para moderar (solo administrador). */
-  listForAdmin(page: number, limit: number): Observable<PaginatedResponse<AdminReview>> {
-    const params = new HttpParams().set('page', page).set('limit', limit);
+  /**
+   * Todas las calificaciones, para moderar (solo administrador). Con `pendingReview`, solo las
+   * marcadas por lenguaje ofensivo que nadie revisó (RF-44 A1), la más antigua primero.
+   */
+  listForAdmin(
+    page: number,
+    limit: number,
+    pendingReview = false,
+  ): Observable<PaginatedResponse<AdminReview>> {
+    let params = new HttpParams().set('page', page).set('limit', limit);
+    if (pendingReview) {
+      params = params.set('pendingReview', true);
+    }
     return this.http.get<PaginatedResponse<AdminReview>>(apiUrl('admin', 'reviews'), { params });
   }
 
   /** Oculta una opinión (no se borra). Repetirlo no cambia nada. */
   hide(reviewId: string): Observable<AdminReview> {
     return this.http.patch<AdminReview>(apiUrl('admin', 'reviews', reviewId, 'hide'), null);
+  }
+
+  /** Mantiene visible una calificación marcada (RF-44 A1). 409 si no está marcada o ya está oculta. */
+  keep(reviewId: string): Observable<AdminReview> {
+    return this.http.patch<AdminReview>(apiUrl('admin', 'reviews', reviewId, 'keep'), null);
   }
 }
