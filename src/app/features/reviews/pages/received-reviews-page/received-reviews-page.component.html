@@ -1,0 +1,51 @@
+<section class="offers" aria-labelledby="received-reviews-title">
+  <h1 id="received-reviews-title" class="offers__title">Mis calificaciones</h1>
+  <p class="offers__intro">
+    Las calificaciones que recibiste de las otras partes de tus pedidos, de la más reciente a la
+    más antigua.
+  </p>
+
+  @if (reviews.isLoading() && !reviews.hasValue()) {
+    <app-loading-state message="Cargando sus calificaciones…" />
+  } @else if (errorMessage(); as message) {
+    <app-error-alert [message]="message" (retry)="reviews.reload()" />
+  } @else if (items().length === 0) {
+    <app-empty-state
+      [heading]="page() > 1 ? 'No hay calificaciones en esta página.' : 'Todavía no recibiste calificaciones.'"
+    />
+  } @else {
+    @if (meta(); as current) {
+      <p class="offers__muted">
+        {{ current.total === 1 ? '1 calificación recibida' : current.total + ' calificaciones recibidas' }}
+      </p>
+    }
+    <ul class="offers__list">
+      @for (review of items(); track review.id) {
+        <li class="offers__card">
+          <app-star-rating [value]="review.rating" />
+          @if (review.comment) {
+            <p>{{ review.comment }}</p>
+          }
+          <p class="offers__muted">
+            De un {{ (roleLabels[review.authorRole] ?? 'usuario').toLowerCase() }} ·
+            {{ review.createdAt | date: 'dd/MM/yyyy' : timezone }} · Pedido
+            {{ review.orderId.slice(0, 8) }}
+          </p>
+        </li>
+      }
+    </ul>
+
+    @if (meta(); as current) {
+      @if (current.totalPages > 1) {
+        <app-paginator
+          label="Páginas de calificaciones"
+          [page]="current.page"
+          [totalPages]="current.totalPages"
+          [total]="current.total"
+          [busy]="reviews.isLoading()"
+          (pageChange)="goToPage($event)"
+        />
+      }
+    }
+  }
+</section>

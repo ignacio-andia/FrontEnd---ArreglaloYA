@@ -76,6 +76,11 @@ export const routes: Routes = [
             (m) => m.ClientHomePageComponent,
           ),
       },
+            {
+        path: 'calificaciones',
+        loadChildren: () =>
+          import('./features/reviews/reviews.routes').then((m) => m.RECEIVED_REVIEWS_ROUTES),
+      },
       {
         path: 'mi-cuenta',
         loadChildren: () => import('./features/users/users.routes').then((m) => m.ACCOUNT_ROUTES),
