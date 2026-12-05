@@ -26,6 +26,8 @@ const STATUS_URL = apiUrl('worker-profile', 'me', 'status');
 const DOCUMENTS_URL = apiUrl('worker-profile', 'me', 'documents');
 const ZONES_URL = apiUrl('catalogs', 'zones');
 const CATEGORIES_URL = apiUrl('catalogs', 'categories');
+const MY_ZONE_URL = apiUrl('worker-profile', 'me', 'zone');
+const ZONE_REQUESTS_URL = apiUrl('worker-profile', 'me', 'zone-change-requests');
 
 const notEligible: WorkerEligibility = {
   eligible: false,
@@ -107,6 +109,17 @@ describe('MyWorkerProfilePageComponent', () => {
       (await pending(ZONES_URL)).flush([ZONE]);
       (await pending(CATEGORIES_URL)).flush(CATEGORIES);
     }
+    if (profile.status !== 'BORRADOR') {
+      // Panel de la zona de trabajo (RF-13): sin cambios posibles, no pide el catálogo de zonas.
+      (await pending(MY_ZONE_URL)).flush({
+        currentZone: { ...ZONE, isActive: true },
+        zoneRequiresChange: false,
+        pendingRequest: null,
+        canRequestChange: false,
+        blockers: [],
+      });
+      (await pending(ZONE_REQUESTS_URL)).flush([]);
+    }
     await settle();
   }
 
@@ -131,6 +144,8 @@ describe('MyWorkerProfilePageComponent', () => {
     expect(element.querySelector('app-schedules-form')).not.toBeNull();
     expect(element.querySelector('app-worker-documents-panel app-file-dropzone')).not.toBeNull();
     expect(element.querySelector('app-submit-review')).not.toBeNull();
+    // En borrador la zona se elige en el formulario: no hay panel de cambio de zona.
+    expect(element.querySelector('app-worker-zone-panel')).toBeNull();
   });
 
   it('keeps a PENDIENTE profile read-only except for the schedules', async () => {
@@ -199,6 +214,9 @@ describe('MyWorkerProfilePageComponent', () => {
 
     expect(element.querySelector('.my-profile__eligibility-message--enabled')).not.toBeNull();
     expect(element.querySelector('#my-profile-new-work')).toBeNull();
+    expect(element.querySelector('app-worker-zone-panel')?.textContent).toContain(
+      'Zona actual: Zona Norte',
+    );
     expect(element.querySelector('app-profile-details-form')).toBeNull();
     expect(element.querySelector('app-submit-review')).toBeNull();
   });
@@ -280,8 +298,25 @@ describe('MyWorkerProfilePageComponent', () => {
       status: 'PENDIENTE',
       message: 'Su perfil de trabajador está pendiente de revisión.',
     });
+    // Tras el primer envío la zona queda fija: aparece el panel de cambio de zona (RF-13).
+    (await pending(MY_ZONE_URL)).flush({
+      currentZone: { ...ZONE, isActive: true },
+      zoneRequiresChange: false,
+      pendingRequest: null,
+      canRequestChange: false,
+      blockers: [
+        {
+          code: 'ESTADO_NO_PERMITIDO',
+          message: 'No se puede solicitar un cambio de zona con el perfil en estado PENDIENTE',
+        },
+      ],
+    });
+    (await pending(ZONE_REQUESTS_URL)).flush([]);
     await settle();
 
+    expect(element.querySelector('app-worker-zone-panel')?.textContent).toContain(
+      'No se puede solicitar un cambio de zona con el perfil en estado PENDIENTE',
+    );
     const message = element.querySelector('#my-profile-submitted')?.textContent;
     expect(message).toContain('Pendiente de revisión');
     expect(message).toContain('Todavía no está aprobado');
