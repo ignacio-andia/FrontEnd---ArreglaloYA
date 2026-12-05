@@ -4,6 +4,18 @@
     Todas las calificaciones entre clientes y trabajadores. Oculte las que incumplan las reglas: no
     se borran, dejan de mostrarse y de contar en el promedio del trabajador.
   </p>
+  <p class="offers__intro">
+    Las que tienen lenguaje ofensivo quedan marcadas y siguen visibles hasta que las revise: puede
+    mantenerlas visibles u ocultarlas.
+  </p>
+
+  <div class="offers__filters">
+    <label for="admin-reviews-view">Mostrar</label>
+    <select id="admin-reviews-view" #view (change)="changeView(view.value)">
+      <option value="" [selected]="!onlyPending()">Todas</option>
+      <option [value]="pendingView" [selected]="onlyPending()">Marcadas sin revisar</option>
+    </select>
+  </div>
 
   @if (notice(); as message) {
     <p class="offers__notice" role="status">{{ message }}</p>
@@ -19,7 +31,11 @@
   } @else if (items().length === 0) {
     <app-empty-state
       [heading]="
-        page() > 1 ? 'No hay calificaciones en esta página.' : 'Todavía no hay calificaciones.'
+        page() > 1
+          ? 'No hay calificaciones en esta página.'
+          : onlyPending()
+            ? 'No hay calificaciones marcadas sin revisar.'
+            : 'Todavía no hay calificaciones.'
       "
     />
   } @else {
@@ -37,6 +53,19 @@
             {{ review.orderId.slice(0, 8) }} ·
             {{ review.createdAt | date: 'dd/MM/yyyy HH:mm' : timezone }}
           </p>
+          @if (review.pendingReview) {
+            <p class="offers__notice offers__notice--waiting">
+              Marcada por lenguaje ofensivo: {{ review.flaggedTerms.join(', ') }}. Sigue visible
+              hasta que la revise.
+            </p>
+          } @else if (review.flaggedTerms.length > 0) {
+            <p class="offers__muted">
+              Tenía lenguaje ofensivo ({{ review.flaggedTerms.join(', ') }})
+              @if (review.flagReviewedAt) {
+                · revisada el {{ review.flagReviewedAt | date: 'dd/MM/yyyy HH:mm' : timezone }}
+              }
+            </p>
+          }
 
           @if (review.hidden) {
             <p class="offers__notice offers__notice--waiting">
@@ -60,8 +89,32 @@
                 Cancelar
               </button>
             </div>
+          } @else if (confirmingKeepId() === review.id) {
+            <div
+              class="offers__actions"
+              role="group"
+              aria-label="Confirmar que se mantiene visible"
+            >
+              <span>¿Mantener visible esta calificación?</span>
+              <button
+                type="button"
+                class="offers__primary"
+                [disabled]="keepingId() === review.id"
+                (click)="keep(review)"
+              >
+                {{ keepingId() === review.id ? 'Guardando…' : 'Sí, mantener' }}
+              </button>
+              <button type="button" class="offers__secondary" (click)="cancelKeep()">
+                Cancelar
+              </button>
+            </div>
           } @else {
             <div class="offers__actions">
+              @if (review.pendingReview) {
+                <button type="button" class="offers__primary" (click)="askToKeep(review)">
+                  Mantener visible
+                </button>
+              }
               <button type="button" class="offers__secondary" (click)="askToHide(review)">
                 Ocultar
               </button>
