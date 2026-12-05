@@ -12,6 +12,7 @@ import { rxResource } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import { SessionStore } from '../../../../core/auth/session.store';
 import { CatalogsApiService } from '../../../catalogs/services/catalogs-api.service';
+import { WorkerZonePanelComponent } from '../../../zone-changes/components/worker-zone-panel/worker-zone-panel.component';
 import { apiErrorMessages, apiErrorStatus } from '../../../../shared/utils/api-error-message';
 import { DISPLAY_TIMEZONE } from '../../../../shared/utils/display-timezone';
 import { ProfileDetailsFormComponent } from '../../components/profile-details-form/profile-details-form.component';
@@ -46,6 +47,7 @@ const CATALOG_ERROR = 'No se pudieron cargar las zonas o las especialidades.';
     SubmitReviewComponent,
     WorkerDocumentsPanelComponent,
     WorkerProfileSummaryComponent,
+    WorkerZonePanelComponent,
   ],
   templateUrl: './my-worker-profile-page.component.html',
   styleUrl: './my-worker-profile-page.component.scss',
@@ -76,6 +78,14 @@ export class MyWorkerProfilePageComponent {
   /** Datos, especialidades y documentos solo se editan si el backend lo indica (`canEdit`). */
   protected readonly canEdit = computed(
     () => this.profile.hasValue() && this.profile.value().canEdit,
+  );
+
+  /**
+   * Después del primer envío a revisión la zona queda fija (RF-13): ya no se edita en el
+   * formulario y su cambio se pide al administrador.
+   */
+  protected readonly zoneIsFixed = computed(
+    () => this.profile.hasValue() && this.profile.value().status !== 'BORRADOR',
   );
 
   protected readonly statusLabel = computed(() =>
@@ -122,6 +132,11 @@ export class MyWorkerProfilePageComponent {
   protected retryCatalogs(): void {
     this.zones.reload();
     this.categories.reload();
+  }
+
+  /** Una solicitud de cambio de zona pendiente impide tomar trabajos nuevos: cambia la elegibilidad. */
+  protected onZoneRequestChanged(): void {
+    this.eligibility.reload();
   }
 
   /** Una sección guardó cambios: se muestra la versión que devolvió el backend. */

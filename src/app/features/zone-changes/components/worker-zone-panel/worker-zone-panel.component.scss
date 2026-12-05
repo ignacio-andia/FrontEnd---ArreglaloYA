@@ -1,0 +1,77 @@
+@use 'tokens';
+@use 'buttons';
+@use 'form-controls';
+
+@include form-controls.base;
+@include form-controls.alerts;
+@include form-controls.textarea;
+
+:host {
+  display: block;
+}
+
+.zone {
+  display: grid;
+  gap: tokens.$space-3;
+  padding: tokens.$space-4;
+  border: 1px solid var(--color-border);
+  border-radius: tokens.$radius-lg;
+  background-color: var(--color-surface);
+  overflow-wrap: anywhere;
+}
+
+.zone__title,
+.zone__subtitle {
+  font-size: 1rem;
+}
+
+.zone__muted {
+  color: var(--color-text-secondary);
+}
+
+.zone__pending,
+.zone__form,
+.zone__blockers {
+  display: grid;
+  gap: tokens.$space-3;
+  padding-left: tokens.$space-3;
+  border-left: 4px solid var(--color-primary);
+}
+
+.zone__blockers {
+  border-left-color: var(--color-control-border);
+
+  ul {
+    padding-left: tokens.$space-6;
+  }
+}
+
+.zone__primary {
+  @include buttons.primary;
+
+  justify-self: start;
+}
+
+.zone__secondary {
+  @include buttons.secondary;
+}
+
+.zone__danger {
+  @include buttons.danger;
+
+  justify-self: start;
+}
+
+.zone__history {
+  ol {
+    display: grid;
+    gap: tokens.$space-3;
+    margin-top: tokens.$space-3;
+    padding-left: tokens.$space-6;
+  }
+
+  summary {
+    cursor: pointer;
+    font-weight: tokens.$font-weight-medium;
+  }
+}

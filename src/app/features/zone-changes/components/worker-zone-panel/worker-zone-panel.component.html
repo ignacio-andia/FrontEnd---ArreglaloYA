@@ -1,0 +1,154 @@
+<section class="zone" aria-labelledby="zone-panel-title">
+  <h2 id="zone-panel-title" class="zone__title">Zona de trabajo</h2>
+
+  <app-action-notice [notice]="notice()" />
+
+  @if (status.isLoading() && !current()) {
+    <p class="zone__muted" role="status">Consultando su zona…</p>
+  } @else if (errorMessage(); as message) {
+    <div class="form-alert" role="alert">
+      <p>{{ message }}</p>
+      <button type="button" class="zone__secondary" (click)="retry()">Reintentar</button>
+    </div>
+  } @else if (current(); as zone) {
+    <p>
+      Zona actual: <strong>{{ zone.currentZone.name }}</strong>
+    </p>
+    <p class="zone__muted">
+      Su zona no cambia por el lugar donde se encuentre. Solo cambia cuando un administrador aprueba
+      una solicitud.
+    </p>
+
+    @if (zone.zoneRequiresChange) {
+      <p class="form-notice">
+        Su zona fue desactivada. Solicite el cambio a una zona activa para seguir recibiendo
+        pedidos.
+      </p>
+    }
+
+    @if (zone.pendingRequest; as pending) {
+      <div class="zone__pending">
+        <p>
+          <strong>Solicitud pendiente:</strong> {{ pending.fromZone.name }} →
+          {{ pending.toZone.name }}, enviada el
+          {{ pending.createdAt | date: 'dd/MM/yyyy HH:mm' : timezone }}.
+        </p>
+        <p>Motivo: {{ pending.reason }}</p>
+        <p class="zone__muted">
+          Mientras esté pendiente no puede ofertar ni tomar trabajos nuevos. Los trabajos que ya
+          tiene no se ven afectados.
+        </p>
+        <button
+          type="button"
+          class="zone__danger"
+          [disabled]="sending() || status.isLoading()"
+          (click)="askWithdraw()"
+        >
+          Retirar solicitud
+        </button>
+      </div>
+    } @else if (zone.canRequestChange) {
+      <form class="zone__form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+        <h3 class="zone__subtitle">Solicitar cambio de zona</h3>
+        @if (zonesError(); as message) {
+          <p class="field__error" role="alert">{{ message }}</p>
+        }
+        <div class="field">
+          <label class="field__label" for="zone-change-to">Nueva zona</label>
+          <select
+            id="zone-change-to"
+            class="field__input"
+            formControlName="toZoneId"
+            aria-required="true"
+            [attr.aria-invalid]="zoneError() ? 'true' : null"
+            [attr.aria-describedby]="zoneError() ? 'zone-change-to-error' : null"
+          >
+            <option value="">Seleccione una zona</option>
+            @for (option of zoneOptions(); track option.id) {
+              <option [value]="option.id">{{ option.name }}</option>
+            }
+          </select>
+          @if (zoneError(); as message) {
+            <p id="zone-change-to-error" class="field__error">{{ message }}</p>
+          }
+        </div>
+        <div class="field">
+          <label class="field__label" for="zone-change-reason">Motivo</label>
+          <textarea
+            id="zone-change-reason"
+            class="field__input"
+            rows="3"
+            formControlName="reason"
+            aria-required="true"
+            [attr.aria-invalid]="reasonError() ? 'true' : null"
+            aria-describedby="zone-change-reason-hint"
+          ></textarea>
+          <p id="zone-change-reason-hint" class="field__hint">
+            Entre {{ minLength }} y {{ maxLength }} caracteres. El administrador lo verá.
+          </p>
+          @if (reasonError(); as message) {
+            <p class="field__error" role="alert">{{ message }}</p>
+          }
+        </div>
+        <button type="submit" class="zone__primary" [disabled]="sending()">
+          {{ sending() ? 'Enviando…' : 'Solicitar cambio de zona' }}
+        </button>
+      </form>
+    } @else if (blockers().length > 0) {
+      <div class="zone__blockers">
+        <p>Por ahora no puede solicitar un cambio de zona:</p>
+        <ul>
+          @for (blocker of blockers(); track blocker.code) {
+            <li>{{ blocker.message }}</li>
+          }
+        </ul>
+      </div>
+    }
+  }
+
+  @if (requests().length > 0) {
+    <details class="zone__history">
+      <summary>Historial de solicitudes ({{ requests().length }})</summary>
+      <ol>
+        @for (item of requests(); track item.id) {
+          <li>
+            <p>
+              <strong>{{ statusLabels[item.status] }}</strong> · {{ item.fromZone.name }} →
+              {{ item.toZone.name }} · enviada el
+              {{ item.createdAt | date: 'dd/MM/yyyy HH:mm' : timezone }}
+            </p>
+            <p class="zone__muted">Motivo: {{ item.reason }}</p>
+            @if (item.decidedAt) {
+              <p class="zone__muted">
+                {{ item.status === 'CANCELADA' ? 'Cancelada' : 'Resuelta' }} el
+                {{ item.decidedAt | date: 'dd/MM/yyyy HH:mm' : timezone }}
+              </p>
+            }
+            @if (item.decisionComment) {
+              <p>
+                {{ item.status === 'RECHAZADA' ? 'Motivo del rechazo' : 'Comentario' }}:
+                {{ item.decisionComment }}
+              </p>
+            }
+            @if (item.cancellationCause; as cause) {
+              <p class="zone__muted">{{ causeLabels[cause] }}</p>
+            }
+          </li>
+        }
+      </ol>
+    </details>
+  }
+</section>
+
+<app-confirm-dialog
+  heading="¿Retirar la solicitud de cambio de zona?"
+  confirmLabel="Retirar solicitud"
+  dismissLabel="Volver"
+  titleId="zone-withdraw-title"
+  [open]="confirmingWithdraw()"
+  [busy]="sending()"
+  (confirmed)="withdraw()"
+  (cancelled)="closeWithdraw()"
+>
+  <p>Conservará su zona actual y podrá volver a ofertar y tomar trabajos nuevos en ella.</p>
+</app-confirm-dialog>
