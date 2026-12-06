@@ -1,5 +1,6 @@
 import { Component } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
+import { NotificationBellComponent } from '../../features/notifications/components/notification-bell/notification-bell.component';
 import { NavItem } from '../../shared/components/nav-list/nav-item.model';
 import { PanelShellComponent } from '../../shared/components/panel-shell/panel-shell.component';
 
@@ -11,9 +12,10 @@ import { PanelShellComponent } from '../../shared/components/panel-shell/panel-s
  */
 @Component({
   selector: 'app-worker-layout',
-  imports: [RouterOutlet, PanelShellComponent],
+  imports: [RouterOutlet, PanelShellComponent, NotificationBellComponent],
   template: `
     <app-panel-shell areaLabel="Área de trabajador" [navItems]="navItems">
+      <app-notification-bell shellActions path="/trabajador/notificaciones" />
       <router-outlet />
     </app-panel-shell>
   `,
@@ -26,6 +28,7 @@ export class WorkerLayoutComponent {
     { label: 'Mis ofertas', path: '/trabajador/ofertas' },
     { label: 'Trabajos asignados', path: '/trabajador/trabajos' },
     { label: 'Mi perfil', path: '/trabajador/perfil' },
+        { label: 'Notificaciones', path: '/trabajador/notificaciones' },
     { label: 'Mi cuenta', path: '/trabajador/mi-cuenta' },
   ];
 }

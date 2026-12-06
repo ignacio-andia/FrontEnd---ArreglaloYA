@@ -1,6 +1,7 @@
 import { Component, computed, inject } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { SessionStore } from '../../core/auth/session.store';
+import { NotificationBellComponent } from '../../features/notifications/components/notification-bell/notification-bell.component';
 import { NavItem } from '../../shared/components/nav-list/nav-item.model';
 import { PanelShellComponent } from '../../shared/components/panel-shell/panel-shell.component';
 
@@ -12,9 +13,10 @@ import { PanelShellComponent } from '../../shared/components/panel-shell/panel-s
  */
 @Component({
   selector: 'app-client-layout',
-  imports: [RouterOutlet, PanelShellComponent],
+  imports: [RouterOutlet, PanelShellComponent, NotificationBellComponent],
   template: `
     <app-panel-shell areaLabel="Área de cliente" [navItems]="navItems()">
+      <app-notification-bell shellActions path="/cliente/notificaciones" />
       <router-outlet />
     </app-panel-shell>
   `,
@@ -33,6 +35,7 @@ export class ClientLayoutComponent {
     { label: 'Publicar pedido', path: '/cliente/publicar-pedido' },
     { label: 'Ofertas recibidas', path: '/cliente/ofertas' },
     { label: 'Buscar trabajadores', path: '/cliente/buscar-trabajadores' },
+        { label: 'Notificaciones', path: '/cliente/notificaciones' },
     { label: 'Mi cuenta', path: '/cliente/mi-cuenta' },
     this.hasWorkerRole()
       ? { label: 'Mi perfil de trabajador', path: '/trabajador/perfil' }

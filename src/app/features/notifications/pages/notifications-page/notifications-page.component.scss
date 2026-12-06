@@ -1,0 +1,101 @@
+@use 'tokens';
+@use 'mixins';
+@use 'buttons';
+
+.notifications__toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: tokens.$space-3;
+  margin-bottom: tokens.$space-4;
+}
+
+.notifications__tabs {
+  display: inline-flex;
+  border: 1px solid var(--color-border);
+  border-radius: tokens.$radius-md;
+  overflow: hidden;
+}
+
+.notifications__tab {
+  min-height: 2.75rem;
+  padding: tokens.$space-2 tokens.$space-4;
+  border: 0;
+  background-color: var(--color-surface);
+  color: var(--color-text-secondary);
+  font-weight: tokens.$font-weight-medium;
+  cursor: pointer;
+
+  & + & {
+    border-left: 1px solid var(--color-border);
+  }
+
+  &[aria-pressed='true'] {
+    background-color: var(--color-primary-dark);
+    color: #fff;
+  }
+}
+
+.notifications__list {
+  display: grid;
+  gap: tokens.$space-3;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.notification {
+  display: grid;
+  gap: tokens.$space-2;
+  padding: tokens.$space-4;
+  border: 1px solid var(--color-border);
+  border-radius: tokens.$radius-lg;
+  background-color: var(--color-surface);
+}
+
+.notification--unread {
+  border-left: 4px solid var(--color-primary);
+}
+
+.notification__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: tokens.$space-2;
+}
+
+.notification__title {
+  display: flex;
+  align-items: center;
+  gap: tokens.$space-2;
+  margin: 0;
+  font-size: 1rem;
+}
+
+.notification__dot {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 999px;
+  background-color: var(--color-primary);
+}
+
+.notification__sr {
+  @include mixins.visually-hidden;
+}
+
+.notification__date {
+  color: var(--color-text-secondary);
+  font-size: 0.875rem;
+}
+
+.notification__message {
+  margin: 0;
+}
+
+.notification__mark {
+  @include buttons.secondary;
+
+  justify-self: start;
+}

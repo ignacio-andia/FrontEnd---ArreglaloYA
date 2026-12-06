@@ -47,6 +47,7 @@ function userWithRoles(roles: RoleName[]): User {
 const HOME_RESPONSES: Record<string, object> = {
   [apiUrl('catalogs', 'categories')]: [],
   [apiUrl('catalogs', 'zones')]: [],
+    [apiUrl('notifications', 'unread-count')]: { unread: 0 },
   [apiUrl('orders', 'me')]: { data: [], meta: { page: 1, limit: 3, total: 0, totalPages: 0 } },
   [apiUrl('worker-profile', 'me', 'eligibility')]: {
     eligible: false,
