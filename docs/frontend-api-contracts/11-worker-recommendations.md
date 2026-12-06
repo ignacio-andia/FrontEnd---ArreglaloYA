@@ -1,21 +1,21 @@
-# 11. Recomendación de trabajadores (#116–#119)
+# 11. Recomendación de trabajadores (#117 a #119 y #122)
 
-Contratos del sistema de recomendación de trabajadores por **reputación**, **servicios completados** y **disponibilidad**. Backend: módulo `src/modules/recommendations/` y migración `20261126000000_worker_recommendations`. Frontend: `src/app/features/recommendations/`.
+Contratos del sistema de recomendación de trabajadores por **reputación**, **servicios completados** y **disponibilidad**. Backend: módulo `src/modules/recommendations/` y migración `20261126000000_worker_recommendations`. Frontend: `src/app/features/recommendations/` (repositorio del frontend).
 
 ## Endpoints
 
 | #   | Método y ruta                               | Rol           | Respuesta                              | Errores                                                                                                 |
 | --- | ------------------------------------------- | ------------- | -------------------------------------- | ------------------------------------------------------------------------------------------------------- |
-| 116 | `POST /api/orders/:orderId/recommendations` | CLIENTE       | `201` `RecommendationView`             | `400` id inválido · `401` · `404` pedido inexistente o ajeno · `409` estado no permitido                |
-| 117 | `GET /api/orders/:orderId/recommendations`  | CLIENTE       | `200` `RecommendationView[]` (máx. 10) | `400` · `401` · `404`                                                                                   |
-| 118 | `GET /api/admin/recommendation-settings`    | ADMINISTRADOR | `200` `RecommendationSettingsOverview` | `401` · `403`                                                                                           |
-| 119 | `PUT /api/admin/recommendation-settings`    | ADMINISTRADOR | `200` `RecommendationSettingsOverview` | `400` validación o pesos que no suman 100 · `401` · `403` · `409` valores iguales o versión concurrente |
+| 117 | `POST /api/orders/:orderId/recommendations` | CLIENTE       | `201` `RecommendationView`             | `400` id inválido · `401` · `404` pedido inexistente o ajeno · `409` estado no permitido                |
+| 118 | `GET /api/orders/:orderId/recommendations`  | CLIENTE       | `200` `RecommendationView[]` (máx. 10) | `400` · `401` · `404`                                                                                   |
+| 119 | `GET /api/admin/recommendation-settings`    | ADMINISTRADOR | `200` `RecommendationSettingsOverview` | `401` · `403`                                                                                           |
+| 122 | `PUT /api/admin/recommendation-settings`    | ADMINISTRADOR | `200` `RecommendationSettingsOverview` | `400` validación o pesos que no suman 100 · `401` · `403` · `409` valores iguales o versión concurrente |
 
-- **#116** no tiene cuerpo. Genera y **guarda** una recomendación con la versión vigente de los criterios. Solo para pedidos propios en `PUBLICADO` o `EN_NEGOCIACION` (estado efectivo: un pedido vencido responde 409 con el mensaje «Solo se recomiendan trabajadores mientras el pedido está publicado o en negociación.»).
-- **#117** devuelve las recomendaciones guardadas del pedido, de la más reciente a la más antigua, en cualquier estado del pedido.
-- **#119** crea una versión nueva; las anteriores no cambian. Registra en la bitácora (`entityType: CONFIGURACION_RECOMENDACION`, `action: EDICION`, `details: { version, previousVersion, before, after }`).
+- **#117** no tiene cuerpo. Genera y **guarda** una recomendación con la versión vigente de los criterios. Solo para pedidos propios en `PUBLICADO` o `EN_NEGOCIACION` (estado efectivo: un pedido vencido responde 409 con el mensaje «Solo se recomiendan trabajadores mientras el pedido está publicado o en negociación.»).
+- **#118** devuelve las recomendaciones guardadas del pedido, de la más reciente a la más antigua, en cualquier estado del pedido.
+- **#122** crea una versión nueva; las anteriores no cambian. Registra en la bitácora (`entityType: CONFIGURACION_RECOMENDACION`, `action: EDICION`, `details: { version, previousVersion, before, after }`).
 
-## DTO de entrada (#119) `UpdateRecommendationSettingsDto`
+## DTO de entrada (#122) `UpdateRecommendationSettingsDto`
 
 Todos obligatorios, enteros (`forbidNonWhitelisted`):
 
