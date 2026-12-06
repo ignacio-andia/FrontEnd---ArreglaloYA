@@ -19,6 +19,7 @@ export class AdminLayoutComponent {
     { label: 'Resumen', path: '/admin', exact: true },
     { label: 'Reclamos', path: '/admin/reclamos' },
     { label: 'Verificación de trabajadores', path: '/admin/trabajadores' },
+    { label: 'Cambios de zona', path: '/admin/cambios-de-zona' },
     { label: 'Pedidos', path: '/admin/pedidos' },
     { label: 'Categorías', path: '/admin/categorias' },
     { label: 'Zonas', path: '/admin/zonas' },

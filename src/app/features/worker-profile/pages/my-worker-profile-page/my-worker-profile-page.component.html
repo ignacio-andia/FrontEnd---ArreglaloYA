@@ -66,6 +66,10 @@
       [showPending]="false"
     />
 
+    @if (zoneIsFixed()) {
+      <app-worker-zone-panel class="my-profile__block" (changed)="onZoneRequestChanged()" />
+    }
+
     @if (status.hasValue() && status.value().history.length > 0) {
       <details class="my-profile__history">
         <summary>Historial de estados</summary>

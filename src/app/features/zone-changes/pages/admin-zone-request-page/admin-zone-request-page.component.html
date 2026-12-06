@@ -1,0 +1,120 @@
+<section class="offers" aria-labelledby="zone-request-title">
+  <a class="offers__back" routerLink="/admin/cambios-de-zona">
+    <span aria-hidden="true">←</span> Volver a los cambios de zona
+  </a>
+
+  <app-action-notice [notice]="notice()" />
+
+  @if (detail.isLoading() && !current()) {
+    <h1 id="zone-request-title" class="offers__title">Solicitud de cambio de zona</h1>
+    <app-loading-state message="Cargando la solicitud…" />
+  } @else if (notFound()) {
+    <h1 id="zone-request-title" class="offers__title">Solicitud no encontrada</h1>
+    <app-empty-state heading="La solicitud de cambio de zona no existe." />
+  } @else if (errorMessage(); as message) {
+    <h1 id="zone-request-title" class="offers__title">Solicitud de cambio de zona</h1>
+    <app-error-alert [message]="message" (retry)="reload()" />
+  } @else if (current(); as request) {
+    <h1 id="zone-request-title" class="offers__title">
+      {{ request.fromZone.name }} → {{ request.toZone.name }}
+    </h1>
+    <p>
+      Estado: <strong>{{ labels[request.status] }}</strong>
+    </p>
+    <div class="offers__actions">
+      <button type="button" class="offers__secondary" (click)="refresh()">Actualizar</button>
+    </div>
+
+    <section class="offers__card" aria-labelledby="zone-request-data-title">
+      <h2 id="zone-request-data-title" class="offers__subtitle">Solicitud</h2>
+      <dl class="offers__data">
+        <div>
+          <dt>Zona actual</dt>
+          <dd>{{ request.fromZone.name }}</dd>
+        </div>
+        <div>
+          <dt>Zona solicitada</dt>
+          <dd>{{ request.toZone.name }}</dd>
+        </div>
+        <div>
+          <dt>Enviada el</dt>
+          <dd>{{ request.createdAt | date: 'dd/MM/yyyy HH:mm' : timezone }}</dd>
+        </div>
+      </dl>
+      <p>Motivo del trabajador: {{ request.reason }}</p>
+    </section>
+
+    <section class="offers__card" aria-labelledby="zone-request-decision-title">
+      <h2 id="zone-request-decision-title" class="offers__subtitle">Decisión</h2>
+      @if (request.status === 'PENDIENTE') {
+        <app-zone-request-decision
+          [requestId]="request.id"
+          [fromZone]="request.fromZone.name"
+          [toZone]="request.toZone.name"
+          [refreshing]="detail.isLoading()"
+          (changed)="onDecided($event)"
+          (failed)="onFailed($event)"
+          (stale)="reload()"
+        />
+      } @else {
+        <dl class="offers__data">
+          @if (request.decidedAt) {
+            <div>
+              <dt>{{ request.status === 'CANCELADA' ? 'Cancelada el' : 'Resuelta el' }}</dt>
+              <dd>{{ request.decidedAt | date: 'dd/MM/yyyy HH:mm' : timezone }}</dd>
+            </div>
+          }
+          @if (request.decidedBy; as admin) {
+            <div>
+              <dt>Por</dt>
+              <dd>{{ admin.firstName }} {{ admin.lastName }}</dd>
+            </div>
+          }
+        </dl>
+        @if (request.decisionComment) {
+          <p>
+            {{ request.status === 'RECHAZADA' ? 'Motivo del rechazo' : 'Comentario' }}:
+            {{ request.decisionComment }}
+          </p>
+        }
+        @if (request.cancellationCause; as cause) {
+          <p class="offers__muted">{{ causeLabels[cause] }}</p>
+        }
+      }
+    </section>
+
+    <section class="offers__card" aria-labelledby="zone-request-worker-title">
+      <h2 id="zone-request-worker-title" class="offers__subtitle">Trabajador</h2>
+      @let worker = request.worker;
+      <dl class="offers__data">
+        <div>
+          <dt>Nombre</dt>
+          <dd>{{ worker.firstName }} {{ worker.lastName }}</dd>
+        </div>
+        <div>
+          <dt>Correo</dt>
+          <dd>{{ worker.email }}</dd>
+        </div>
+        <div>
+          <dt>Teléfono</dt>
+          <dd>{{ worker.phone ?? 'Sin registrar' }}</dd>
+        </div>
+        <div>
+          <dt>Cuenta</dt>
+          <dd>{{ worker.accountStatus === 'ACTIVO' ? 'Activa' : 'No activa' }}</dd>
+        </div>
+        <div>
+          <dt>Perfil</dt>
+          <dd>{{ profileLabels[worker.profileStatus] }}</dd>
+        </div>
+        <div>
+          <dt>Zona registrada hoy</dt>
+          <dd>{{ worker.currentZone.name }}</dd>
+        </div>
+      </dl>
+      <p>
+        <a [routerLink]="['/admin/trabajadores', worker.profileId]">Ver el perfil completo</a>
+      </p>
+    </section>
+  }
+</section>
