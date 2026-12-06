@@ -251,3 +251,113 @@ describe('admin reviews moderation (RF-46 A1)', () => {
     expect(view.content()).not.toContain('¿Ocultar esta calificación?');
   });
 });
+
+describe('admin reviews: offensive language (RF-44 A1)', () => {
+  let view: Awaited<ReturnType<typeof setupOfferPage>>;
+
+  const flagged = adminReview({
+    comment: 'Es un tarado, no vuelvo a llamarlo.',
+    pendingReview: true,
+    flaggedTerms: ['tarado'],
+    flaggedAt: '2026-12-04T14:00:00.000Z',
+  });
+  const reviewed = adminReview({
+    ...flagged,
+    pendingReview: false,
+    flagReviewedAt: '2026-12-04T18:00:00.000Z',
+    flagReviewedById: 'admin',
+  });
+
+  beforeEach(async () => {
+    view = await setupOfferPage(
+      [{ path: 'admin/calificaciones', children: ADMIN_REVIEWS_ROUTES }],
+      'ADMINISTRADOR',
+    );
+  });
+
+  afterEach(() => {
+    view.http.verify();
+    sessionStorage.clear();
+  });
+
+  async function open(items = [flagged]): Promise<void> {
+    await view.visit('/admin/calificaciones');
+    (await view.request('GET', 'admin', 'reviews')).flush(page(items, items.length, 20));
+    await view.render();
+  }
+
+  it('shows the flagged words and keeps the review visible only after confirming', async () => {
+    await open();
+    expect(view.content()).toContain('Marcada por lenguaje ofensivo: tarado.');
+
+    await view.click('li .offers__actions .offers__primary');
+    expect(view.content()).toContain('¿Mantener visible esta calificación?');
+
+    await view.click('li .offers__actions .offers__primary');
+    (await view.request('PATCH', 'admin', 'reviews', 'r1', 'keep')).flush(reviewed);
+    await view.render();
+    (await view.request('GET', 'admin', 'reviews')).flush(page([reviewed], 1, 20));
+    await view.render();
+
+    expect(view.content()).toContain(
+      'La calificación se mantiene visible y salió de las pendientes.',
+    );
+    expect(view.content()).toContain(
+      'Tenía lenguaje ofensivo (tarado) · revisada el 04/12/2026 14:00',
+    );
+    expect(view.root().querySelector('li .offers__primary')).toBeNull();
+    expect(view.text('li .offers__secondary')).toBe('Ocultar');
+  });
+
+  it('cancels keeping it visible without asking the backend', async () => {
+    await open();
+
+    await view.click('li .offers__actions .offers__primary');
+    await view.click('li .offers__actions .offers__secondary');
+
+    expect(view.content()).not.toContain('¿Mantener visible esta calificación?');
+    expect(view.text('li .offers__primary')).toBe('Mantener visible');
+  });
+
+  it('shows why it failed and reloads, e.g. if it was hidden in the meantime', async () => {
+    await open();
+
+    await view.click('li .offers__actions .offers__primary');
+    await view.click('li .offers__actions .offers__primary');
+    await view.fail(
+      'admin/reviews/r1/keep',
+      409,
+      'La calificación ya está oculta: no se puede mantener visible.',
+      'PATCH',
+    );
+    (await view.request('GET', 'admin', 'reviews')).flush(
+      page([adminReview({ ...flagged, pendingReview: false, hidden: true })], 1, 20),
+    );
+    await view.render();
+
+    expect(view.content()).toContain(
+      'La calificación ya está oculta: no se puede mantener visible.',
+    );
+    expect(view.content()).toContain('Oculta');
+  });
+
+  it('filters the flagged ones pending a decision and keeps the filter in the URL', async () => {
+    await view.visit('/admin/calificaciones?vista=por-revisar');
+    const pending = await view.request('GET', 'admin', 'reviews');
+    expect(pending.request.params.toString()).toBe('page=1&limit=20&pendingReview=true');
+    pending.flush(page([], 0, 20));
+    await view.render();
+
+    expect(view.content()).toContain('No hay calificaciones marcadas sin revisar.');
+    expect(view.element<HTMLSelectElement>('#admin-reviews-view')?.value).toBe('por-revisar');
+
+    await view.type('#admin-reviews-view', '');
+    const all = await view.request('GET', 'admin', 'reviews');
+    expect(all.request.params.toString()).toBe('page=1&limit=20');
+    all.flush(page([adminReview()], 1, 20));
+    await view.render();
+
+    expect(view.router.url).toBe('/admin/calificaciones');
+    expect(view.root().querySelector('li .offers__primary')).toBeNull();
+  });
+});

@@ -21,6 +21,8 @@ export interface Review {
   createdAt: string;
   /** Oculta por un administrador (RF-46 A1): no cuenta en el promedio. */
   hidden: boolean;
+  /** Marcada por lenguaje ofensivo y sin revisar (RF-44 A1). Mientras tanto sigue visible. */
+  pendingReview: boolean;
 }
 
 /** `GET /orders/:orderId/reviews/mine`: si puedo calificar, por qué no, o lo que ya califiqué. */
@@ -45,6 +47,12 @@ export interface AdminReview extends Review {
   targetId: string;
   hiddenAt: string | null;
   hiddenById: string | null;
+  /** Palabras ofensivas encontradas al crearla (vacío si no tiene). */
+  flaggedTerms: string[];
+  flaggedAt: string | null;
+  /** Cuándo la revisó un administrador (la mantuvo visible o la ocultó). */
+  flagReviewedAt: string | null;
+  flagReviewedById: string | null;
 }
 
 export const AUTHOR_ROLE_LABELS: Readonly<Partial<Record<RoleName, string>>> = {

@@ -15,6 +15,7 @@ export function review(overrides: Partial<Review> = {}): Review {
     comment: 'Muy buen trabajo, puntual y ordenado.',
     createdAt: '2026-12-04T14:00:00.000Z',
     hidden: false,
+    pendingReview: false,
     ...overrides,
   };
 }
@@ -26,6 +27,10 @@ export function adminReview(overrides: Partial<AdminReview> = {}): AdminReview {
     targetId: 'target-1',
     hiddenAt: null,
     hiddenById: null,
+    flaggedTerms: [],
+    flaggedAt: null,
+    flagReviewedAt: null,
+    flagReviewedById: null,
     ...overrides,
   };
 }
