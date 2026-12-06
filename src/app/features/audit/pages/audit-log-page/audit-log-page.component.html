@@ -91,8 +91,20 @@
                   @for (change of entry.changes; track change.field) {
                     <tr>
                       <th scope="row">{{ change.label }}</th>
-                      <td>{{ change.before }}</td>
-                      <td>{{ change.after }}</td>
+                      <td>
+                        @if (change.beforePath) {
+                          <a [routerLink]="change.beforePath">{{ change.before }}</a>
+                        } @else {
+                          {{ change.before }}
+                        }
+                      </td>
+                      <td>
+                        @if (change.afterPath) {
+                          <a [routerLink]="change.afterPath">{{ change.after }}</a>
+                        } @else {
+                          {{ change.after }}
+                        }
+                      </td>
                     </tr>
                   }
                 </tbody>

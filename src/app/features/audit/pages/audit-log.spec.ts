@@ -91,6 +91,42 @@ describe('audit log', () => {
     );
   });
 
+  it('shows a claim reassignment with readable values and a link to the new assignee', async () => {
+    const assignee = 'a1b2c3d4-0000-4000-8000-000000000001';
+    await view.visit('/admin/bitacora');
+    (await request()).flush(
+      page([
+        entry({
+          action: 'EDICION',
+          entityType: 'RECLAMO',
+          details: {
+            orderId: 'f0e1d2c3-0000-4000-8000-000000000002',
+            before: { priority: 'MEDIA', assignedToId: null, dueAt: '2026-12-08T16:00:00.000Z' },
+            after: {
+              priority: 'URGENTE',
+              assignedToId: assignee,
+              dueAt: '2026-12-06T16:00:00.000Z',
+            },
+          },
+        }),
+      ]),
+    );
+    await view.render();
+
+    const rows = Array.from(view.root().querySelectorAll('.audit__comparison tbody tr')).map(
+      (row) => Array.from(row.children).map((cell) => cell.textContent?.trim()),
+    );
+    expect(rows).toEqual([
+      ['Prioridad', 'Media', 'Urgente'],
+      ['Responsable', 'Sin responsable', 'Cuenta a1b2c3d4'],
+      ['Fecha límite', '08/12/2026 12:00', '06/12/2026 12:00'],
+    ]);
+    expect(view.element('.audit__comparison a')?.getAttribute('href')).toBe(
+      `/admin/usuarios/${assignee}`,
+    );
+    expect(view.content()).not.toContain('assignedToId');
+  });
+
   it('describes an account status change with readable names and no repeated table', async () => {
     await view.visit('/admin/bitacora');
     (await request()).flush(
