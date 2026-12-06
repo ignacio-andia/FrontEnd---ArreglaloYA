@@ -34,6 +34,7 @@ export class ClientLayoutComponent {
     { label: 'Mis pedidos', path: '/cliente/mis-pedidos' },
     { label: 'Publicar pedido', path: '/cliente/publicar-pedido' },
     { label: 'Ofertas recibidas', path: '/cliente/ofertas' },
+    { label: 'Mis calificaciones', path: '/cliente/calificaciones' },
     { label: 'Buscar trabajadores', path: '/cliente/buscar-trabajadores' },
         { label: 'Notificaciones', path: '/cliente/notificaciones' },
     { label: 'Mi cuenta', path: '/cliente/mi-cuenta' },

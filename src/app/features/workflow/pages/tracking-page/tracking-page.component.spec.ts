@@ -8,6 +8,7 @@ import {
   receipts,
 } from '../../../payments/testing/payments.fixtures';
 import { event, timeline, workflow } from '../../testing/workflow.fixtures';
+import { ignoreReviewRequests } from '../../../reviews/testing/reviews.fixtures';
 
 const SUMMARY = `orders/${ORDER_ID}/cancellation-summary`;
 const ACCEPTED = received({ status: 'ACEPTADA' });
@@ -23,6 +24,7 @@ describe('TrackingPageComponent', () => {
   });
 
   afterEach(() => {
+    ignoreReviewRequests(view.http);
     view.http.verify();
     sessionStorage.clear();
   });

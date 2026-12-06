@@ -12,6 +12,7 @@ import {
 import { AdditionalBudget } from '../../models/workflow.model';
 import { assignedOrder, event, timeline, workflow } from '../../testing/workflow.fixtures';
 import { ASSIGNED_JOBS_ROUTES } from '../../workflow.routes';
+import { ignoreReviewRequests } from '../../../reviews/testing/reviews.fixtures';
 
 const SUMMARY = `orders/${ORDER_ID}/cancellation-summary`;
 const ACCEPTED = offer({ status: 'ACEPTADA', requiresVisit: false, visitCost: null });
@@ -52,6 +53,7 @@ describe('JobPageComponent: additional budgets', () => {
   });
 
   afterEach(() => {
+    ignoreReviewRequests(view.http);
     view.http.verify();
     sessionStorage.clear();
   });

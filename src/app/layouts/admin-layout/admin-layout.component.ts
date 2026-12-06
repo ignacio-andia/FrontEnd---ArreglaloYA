@@ -27,6 +27,7 @@ export class AdminLayoutComponent {
     { label: 'Zonas', path: '/admin/zonas' },
     { label: 'Usuarios', path: '/admin/usuarios' },
     { label: 'Recomendaciones', path: '/admin/recomendaciones' },
+    { label: 'Calificaciones', path: '/admin/calificaciones' },
     { label: 'Bitácora', path: '/admin/bitacora' },
     { label: 'Reportes', path: '/admin/reportes' },
     { label: 'Notificaciones', path: '/admin/notificaciones' },

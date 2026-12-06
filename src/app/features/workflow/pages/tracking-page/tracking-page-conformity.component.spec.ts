@@ -13,6 +13,7 @@ import {
 } from '../../../payments/testing/payments.fixtures';
 import { Execution } from '../../models/workflow.model';
 import { event, timeline, workflow } from '../../testing/workflow.fixtures';
+import { ignoreReviewRequests } from '../../../reviews/testing/reviews.fixtures';
 
 const SUMMARY = `orders/${ORDER_ID}/cancellation-summary`;
 const ACCEPTED = received({ status: 'ACEPTADA' });
@@ -43,6 +44,7 @@ describe('TrackingPageComponent: conformity', () => {
   });
 
   afterEach(() => {
+    ignoreReviewRequests(view.http);
     view.http.verify();
     sessionStorage.clear();
   });

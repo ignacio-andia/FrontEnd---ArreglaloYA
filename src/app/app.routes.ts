@@ -77,6 +77,11 @@ export const routes: Routes = [
           ),
       },
       {
+        path: 'calificaciones',
+        loadChildren: () =>
+          import('./features/reviews/reviews.routes').then((m) => m.RECEIVED_REVIEWS_ROUTES),
+      },
+      {
         path: 'mi-cuenta',
         loadChildren: () => import('./features/users/users.routes').then((m) => m.ACCOUNT_ROUTES),
       },
@@ -132,6 +137,11 @@ export const routes: Routes = [
           import('./features/home/pages/worker-home-page/worker-home-page.component').then(
             (m) => m.WorkerHomePageComponent,
           ),
+      },
+      {
+        path: 'calificaciones',
+        loadChildren: () =>
+          import('./features/reviews/reviews.routes').then((m) => m.RECEIVED_REVIEWS_ROUTES),
       },
       {
         path: 'mi-cuenta',
@@ -231,6 +241,11 @@ export const routes: Routes = [
       {
         path: 'bitacora',
         loadChildren: () => import('./features/audit/audit.routes').then((m) => m.AUDIT_ROUTES),
+      },
+      {
+        path: 'calificaciones',
+        loadChildren: () =>
+          import('./features/reviews/reviews.routes').then((m) => m.ADMIN_REVIEWS_ROUTES),
       },
       {
         path: 'reportes',

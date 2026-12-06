@@ -25,6 +25,7 @@ import {
 } from '../../../orders/utils/cancellation-error';
 import { ClaimPanelComponent } from '../../../claims/components/claim-panel/claim-panel.component';
 import { CancellationSummaryComponent } from '../../../payments/components/cancellation-summary/cancellation-summary.component';
+import { OrderRatingComponent } from '../../../reviews/components/order-rating/order-rating.component';
 import { PaymentsSectionComponent } from '../../../payments/components/payments-section/payments-section.component';
 import {
   ActionNotice,
@@ -63,6 +64,7 @@ const VERIFIED_ACTIVE: ActionNotice = { failed: true, messages: [CANCELLATION_NO
     ConformityPanelComponent,
     EmptyStateComponent,
     ClaimPanelComponent,
+    OrderRatingComponent,
     ErrorAlertComponent,
     LoadingStateComponent,
     PaymentsSectionComponent,

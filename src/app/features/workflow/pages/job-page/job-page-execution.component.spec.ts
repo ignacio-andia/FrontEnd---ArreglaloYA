@@ -13,6 +13,7 @@ import {
 import { Execution } from '../../models/workflow.model';
 import { assignedOrder, event, timeline, workflow } from '../../testing/workflow.fixtures';
 import { ASSIGNED_JOBS_ROUTES } from '../../workflow.routes';
+import { ignoreReviewRequests } from '../../../reviews/testing/reviews.fixtures';
 
 const SUMMARY = `orders/${ORDER_ID}/cancellation-summary`;
 const NO_VISIT = offer({ status: 'ACEPTADA', requiresVisit: false, visitCost: null });
@@ -59,6 +60,7 @@ describe('JobPageComponent: start and finish', () => {
   });
 
   afterEach(() => {
+    ignoreReviewRequests(view.http);
     view.http.verify();
     sessionStorage.clear();
     vi.restoreAllMocks();

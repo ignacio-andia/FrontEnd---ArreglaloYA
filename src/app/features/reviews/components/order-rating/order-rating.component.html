@@ -1,0 +1,59 @@
+<section class="offers__card rating" aria-labelledby="rating-title">
+  <h2 id="rating-title" class="offers__subtitle">Calificación</h2>
+
+  @if (mine.isLoading() && !mine.hasValue()) {
+    <app-loading-state message="Consultando la calificación…" />
+  } @else if (loadError(); as message) {
+    <app-error-alert [message]="message" (retry)="mine.reload()" />
+  } @else if (mine.hasValue()) {
+    @let status = mine.value();
+
+    @if (status.review; as review) {
+      @if (sent()) {
+        <p class="offers__notice" role="status">¡Gracias! Tu calificación quedó registrada.</p>
+      }
+      <p>Tu calificación {{ target() }}:</p>
+      <app-star-rating [value]="review.rating" />
+      @if (review.comment) {
+        <blockquote class="rating__comment">{{ review.comment }}</blockquote>
+      }
+      <p class="offers__muted">
+        Enviada el {{ review.createdAt | date: 'dd/MM/yyyy HH:mm' : timezone }}. Las calificaciones
+        no se pueden modificar.
+      </p>
+    } @else if (status.canReview) {
+      <form class="rating__form" (submit)="$event.preventDefault(); send()" novalidate>
+        <p>¿Cómo fue tu experiencia? Califica {{ target() }}.</p>
+
+        <app-star-rating editable label="Puntaje" [(value)]="rating" [disabled]="sending()" />
+
+        <label class="rating__label" for="rating-comment">Comentario (opcional)</label>
+        <textarea
+          #box
+          id="rating-comment"
+          class="rating__textarea"
+          rows="3"
+          [maxLength]="maxLength"
+          [value]="comment()"
+          [disabled]="sending()"
+          (input)="comment.set(box.value)"
+        ></textarea>
+        <p class="offers__muted rating__counter">{{ comment().length }}/{{ maxLength }}</p>
+
+        @if (sendError(); as message) {
+          <p class="offers__error" role="alert">{{ message }}</p>
+        }
+
+        <div class="offers__actions">
+          <button type="submit" class="offers__primary" [disabled]="sending()">
+            {{ sending() ? 'Enviando…' : 'Enviar calificación' }}
+          </button>
+        </div>
+      </form>
+    } @else {
+      <p class="offers__muted">
+        {{ status.reason ?? 'Todavía no se puede calificar este pedido.' }}
+      </p>
+    }
+  }
+</section>

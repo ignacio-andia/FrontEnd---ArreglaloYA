@@ -1,0 +1,87 @@
+<section class="offers" aria-labelledby="admin-reviews-title">
+  <h1 id="admin-reviews-title" class="offers__title">Calificaciones</h1>
+  <p class="offers__intro">
+    Todas las calificaciones entre clientes y trabajadores. Oculte las que incumplan las reglas: no
+    se borran, dejan de mostrarse y de contar en el promedio del trabajador.
+  </p>
+
+  @if (notice(); as message) {
+    <p class="offers__notice" role="status">{{ message }}</p>
+  }
+  @if (actionError(); as message) {
+    <p class="offers__error" role="alert">{{ message }}</p>
+  }
+
+  @if (reviews.isLoading() && !reviews.hasValue()) {
+    <app-loading-state message="Cargando las calificaciones…" />
+  } @else if (errorMessage(); as message) {
+    <app-error-alert [message]="message" (retry)="reviews.reload()" />
+  } @else if (items().length === 0) {
+    <app-empty-state
+      [heading]="
+        page() > 1 ? 'No hay calificaciones en esta página.' : 'Todavía no hay calificaciones.'
+      "
+    />
+  } @else {
+    <ul class="offers__list">
+      @for (review of items(); track review.id) {
+        <li class="offers__card">
+          <app-star-rating [value]="review.rating" />
+          @if (review.comment) {
+            <p>{{ review.comment }}</p>
+          } @else {
+            <p class="offers__muted">Sin comentario.</p>
+          }
+          <p class="offers__muted">
+            {{ roleLabels[review.authorRole] ?? review.authorRole }} · Pedido
+            {{ review.orderId.slice(0, 8) }} ·
+            {{ review.createdAt | date: 'dd/MM/yyyy HH:mm' : timezone }}
+          </p>
+
+          @if (review.hidden) {
+            <p class="offers__notice offers__notice--waiting">
+              Oculta
+              @if (review.hiddenAt) {
+                el {{ review.hiddenAt | date: 'dd/MM/yyyy HH:mm' : timezone }}
+              }
+            </p>
+          } @else if (confirmingId() === review.id) {
+            <div class="offers__actions" role="group" aria-label="Confirmar ocultamiento">
+              <span>¿Ocultar esta calificación?</span>
+              <button
+                type="button"
+                class="offers__primary"
+                [disabled]="hidingId() === review.id"
+                (click)="hide(review)"
+              >
+                {{ hidingId() === review.id ? 'Ocultando…' : 'Sí, ocultar' }}
+              </button>
+              <button type="button" class="offers__secondary" (click)="cancelHide()">
+                Cancelar
+              </button>
+            </div>
+          } @else {
+            <div class="offers__actions">
+              <button type="button" class="offers__secondary" (click)="askToHide(review)">
+                Ocultar
+              </button>
+            </div>
+          }
+        </li>
+      }
+    </ul>
+
+    @if (meta(); as current) {
+      @if (current.totalPages > 1) {
+        <app-paginator
+          label="Páginas de calificaciones"
+          [page]="current.page"
+          [totalPages]="current.totalPages"
+          [total]="current.total"
+          [busy]="reviews.isLoading()"
+          (pageChange)="goToPage($event)"
+        />
+      }
+    }
+  }
+</section>
