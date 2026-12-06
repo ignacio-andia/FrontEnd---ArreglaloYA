@@ -2,7 +2,7 @@ import { Component, computed, inject } from '@angular/core';
 import { SessionStore } from '../../../../core/auth/session.store';
 import { ActionCardComponent } from '../../../../shared/components/action-card/action-card.component';
 
-/** Inicio de administración. Las herramientas de gestión todavía no tienen pantalla. */
+/** Inicio de administración: accesos a las secciones de gestión. */
 @Component({
   selector: 'app-admin-home-page',
   imports: [ActionCardComponent],
@@ -10,10 +10,7 @@ import { ActionCardComponent } from '../../../../shared/components/action-card/a
     <section class="home" aria-labelledby="admin-home-title">
       <header>
         <h1 id="admin-home-title" class="home__title">Hola, {{ firstName() }}</h1>
-        <p class="home__intro">
-          Las secciones de gestión marcadas como «Próximamente» en el menú todavía no están
-          disponibles.
-        </p>
+        <p class="home__intro">Elija la sección que quiere gestionar.</p>
       </header>
 
       <section class="home__section" aria-labelledby="admin-home-actions-title">
@@ -38,6 +35,13 @@ import { ActionCardComponent } from '../../../../shared/components/action-card/a
               heading="Pedidos"
               description="Consulte los pedidos, sus constancias y su historial."
               path="/admin/pedidos"
+            />
+          </li>
+          <li>
+            <app-action-card
+              heading="Usuarios"
+              description="Busque cuentas, edite sus datos, cambie su estado o cree administradores."
+              path="/admin/usuarios"
             />
           </li>
           <li>

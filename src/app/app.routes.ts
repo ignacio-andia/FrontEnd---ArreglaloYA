@@ -85,6 +85,13 @@ export const routes: Routes = [
         path: 'mi-cuenta',
         loadChildren: () => import('./features/users/users.routes').then((m) => m.ACCOUNT_ROUTES),
       },
+            {
+        path: 'notificaciones',
+        loadChildren: () =>
+          import('./features/notifications/notifications.routes').then(
+            (m) => m.NOTIFICATIONS_ROUTES,
+          ),
+      },
       {
         path: 'mis-pedidos',
         loadChildren: () =>
@@ -140,6 +147,13 @@ export const routes: Routes = [
         path: 'mi-cuenta',
         loadChildren: () => import('./features/users/users.routes').then((m) => m.ACCOUNT_ROUTES),
       },
+            {
+        path: 'notificaciones',
+        loadChildren: () =>
+          import('./features/notifications/notifications.routes').then(
+            (m) => m.NOTIFICATIONS_ROUTES,
+          ),
+      },
       {
         path: 'pedidos',
         loadChildren: () =>
@@ -191,6 +205,13 @@ export const routes: Routes = [
           ),
       },
       {
+        path: 'cambios-de-zona',
+        loadChildren: () =>
+          import('./features/zone-changes/zone-changes.routes').then(
+            (m) => m.ADMIN_ZONE_CHANGES_ROUTES,
+          ),
+      },
+      {
         path: 'pedidos',
         loadChildren: () =>
           import('./features/orders/orders.routes').then((m) => m.ADMIN_ORDERS_ROUTES),
@@ -204,6 +225,18 @@ export const routes: Routes = [
         path: 'zonas',
         loadChildren: () =>
           import('./features/catalogs/catalogs.routes').then((m) => m.ADMIN_ZONES_ROUTES),
+      },
+      {
+        path: 'usuarios',
+        loadChildren: () =>
+          import('./features/users/users.routes').then((m) => m.ADMIN_USERS_ROUTES),
+      },
+      {
+        path: 'recomendaciones',
+        loadChildren: () =>
+          import('./features/recommendations/recommendations.routes').then(
+            (m) => m.RECOMMENDATION_SETTINGS_ROUTES,
+          ),
       },
       {
         path: 'bitacora',
@@ -222,6 +255,13 @@ export const routes: Routes = [
       {
         path: 'mi-cuenta',
         loadChildren: () => import('./features/users/users.routes').then((m) => m.ACCOUNT_ROUTES),
+      },
+            {
+        path: 'notificaciones',
+        loadChildren: () =>
+          import('./features/notifications/notifications.routes').then(
+            (m) => m.NOTIFICATIONS_ROUTES,
+          ),
       },
     ],
   },

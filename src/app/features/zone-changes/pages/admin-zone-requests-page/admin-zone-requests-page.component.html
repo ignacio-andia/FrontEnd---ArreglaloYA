@@ -1,0 +1,76 @@
+<section class="offers" aria-labelledby="zone-requests-title">
+  <h1 id="zone-requests-title" class="offers__title">Cambios de zona</h1>
+  <p class="offers__intro">
+    La zona de un trabajador solo cambia cuando un administrador aprueba su solicitud. Al rechazarla
+    debe indicar el motivo, que verá el trabajador.
+  </p>
+
+  <div class="offers__filters">
+    <label for="zone-requests-status">Estado</label>
+    <select id="zone-requests-status" [formControl]="filter">
+      <option [value]="all">Todas</option>
+      @for (status of statuses; track status) {
+        <option [value]="status">{{ labels[status] }}</option>
+      }
+    </select>
+    <button
+      type="button"
+      class="offers__secondary"
+      [disabled]="requests.isLoading()"
+      (click)="requests.reload()"
+    >
+      Actualizar
+    </button>
+  </div>
+
+  @if (requests.isLoading() && !requests.hasValue()) {
+    <app-loading-state message="Cargando las solicitudes…" />
+  } @else if (errorMessage(); as message) {
+    <app-error-alert [message]="message" (retry)="requests.reload()" />
+  } @else if (items().length === 0) {
+    @if (page() > 1) {
+      <app-empty-state heading="No hay solicitudes en esta página." />
+      <div class="offers__actions">
+        <button type="button" class="offers__secondary" (click)="showFirstPage()">
+          Volver a la primera página
+        </button>
+      </div>
+    } @else {
+      <app-empty-state heading="No hay solicitudes con este estado." />
+    }
+  } @else {
+    <ul class="offers__list">
+      @for (item of items(); track item.id) {
+        <li class="zone-row">
+          <div class="zone-row__top">
+            <h2 class="zone-row__title">
+              <a [routerLink]="['/admin/cambios-de-zona', item.id]">
+                {{ item.worker.firstName }} {{ item.worker.lastName }}
+              </a>
+            </h2>
+            <span class="zone-row__status">{{ labels[item.status] }}</span>
+          </div>
+          <p>{{ item.fromZone.name }} → {{ item.toZone.name }}</p>
+          <p class="offers__muted">
+            Enviada el {{ item.createdAt | date: 'dd/MM/yyyy HH:mm' : timezone }}
+            @if (item.decidedAt) {
+              · resuelta el {{ item.decidedAt | date: 'dd/MM/yyyy HH:mm' : timezone }}
+            }
+          </p>
+        </li>
+      }
+    </ul>
+    @if (meta(); as current) {
+      @if (current.totalPages > 1) {
+        <app-paginator
+          label="Páginas de solicitudes"
+          [page]="current.page"
+          [totalPages]="current.totalPages"
+          [total]="current.total"
+          [busy]="requests.isLoading()"
+          (pageChange)="goToPage($event)"
+        />
+      }
+    }
+  }
+</section>

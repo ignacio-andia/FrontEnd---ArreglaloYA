@@ -96,6 +96,12 @@ function user(role: RoleName): User {
   return { ...CLIENT, roles: [role] };
 }
 
+/**
+ * Tiempo máximo que las pruebas esperan una petición HTTP (ms). Menor que el límite de 5 s de
+ * cada prueba, para que un fallo real se informe como «petición no encontrada».
+ */
+const REQUEST_TIMEOUT_MS = 4000;
+
 /** Monta las rutas indicadas con una sesión del rol dado y expone utilidades de prueba. */
 export async function setupOfferPage(routes: Routes, role: RoleName) {
   sessionStorage.clear();
@@ -125,12 +131,19 @@ export async function setupOfferPage(routes: Routes, role: RoleName) {
     return harness.fixture.nativeElement as HTMLElement;
   }
 
+  /**
+   * Espera la petición. La primera prueba de cada archivo carga la pantalla diferida y, en un
+   * equipo lento, puede tardar más que el segundo que `vi.waitFor` espera por defecto.
+   */
   function request(method: string, ...segments: string[]) {
     const url = apiUrl(...(segments as [string]));
-    return vi.waitFor(() => {
-      harness.detectChanges();
-      return http.expectOne((req) => req.method === method && req.url === url);
-    });
+    return vi.waitFor(
+      () => {
+        harness.detectChanges();
+        return http.expectOne((req) => req.method === method && req.url === url);
+      },
+      { timeout: REQUEST_TIMEOUT_MS },
+    );
   }
 
   return {
