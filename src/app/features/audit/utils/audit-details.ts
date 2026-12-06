@@ -13,6 +13,9 @@ const STATUS_LABELS: Readonly<Record<string, string>> = {
   APROBADA: 'Aprobada',
   RECHAZADA: 'Rechazada',
   CANCELADA: 'Cancelada',
+  // Cuentas (`USUARIO`); `SUSPENDIDO` ya viene de los estados del perfil.
+  ACTIVO: 'Activo',
+  INACTIVO: 'Inactivo',
 };
 
 const FIELD_LABELS: Readonly<Record<string, string>> = {

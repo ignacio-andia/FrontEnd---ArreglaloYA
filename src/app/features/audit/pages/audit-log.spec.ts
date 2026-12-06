@@ -53,6 +53,60 @@ describe('audit log', () => {
     expect(view.element('.audit__entry button')).toBeNull();
   });
 
+  it('shows the created administrator as a readable comparison and links to the account', async () => {
+    await view.visit('/admin/bitacora');
+    (await request()).flush(
+      page([
+        entry({
+          action: 'CREACION',
+          entityType: 'USUARIO',
+          details: {
+            operation: 'CREACION_ADMINISTRADOR',
+            before: null,
+            after: {
+              firstName: 'Lucía',
+              lastName: 'Rojas',
+              email: 'lucia@example.com',
+              roles: ['ADMINISTRADOR'],
+            },
+          },
+        }),
+      ]),
+    );
+    await view.render();
+
+    expect(view.content()).toContain('Creación de cuenta de administrador');
+    const rows = Array.from(view.root().querySelectorAll('.audit__comparison tbody tr')).map(
+      (row) => Array.from(row.children).map((cell) => cell.textContent?.trim()),
+    );
+    expect(rows).toEqual([
+      ['Nombre', 'No existía', 'Lucía'],
+      ['Apellido', 'No existía', 'Rojas'],
+      ['Correo electrónico', 'No existía', 'lucia@example.com'],
+      ['Roles', 'No existía', 'Administrador'],
+    ]);
+    expect(view.content()).not.toContain('Sin comparación');
+    expect(view.element('.audit__entry a')?.getAttribute('href')).toBe(
+      `/admin/usuarios/${entry().entityId}`,
+    );
+  });
+
+  it('describes an account status change with readable names and no repeated table', async () => {
+    await view.visit('/admin/bitacora');
+    (await request()).flush(
+      page([
+        entry({
+          entityType: 'USUARIO',
+          details: { fromStatus: 'SUSPENDIDO', toStatus: 'ACTIVO' },
+        }),
+      ]),
+    );
+    await view.render();
+
+    expect(view.content()).toContain('Estado: Suspendido → Activo');
+    expect(view.element('.audit__comparison')).toBeNull();
+  });
+
   it('filters by entity, action and Bolivian days', async () => {
     await view.visit('/admin/bitacora');
     (await request()).flush(page([]));
@@ -97,12 +151,30 @@ describe('audit log', () => {
   });
 
   it('avoids repeating comparison fields while preserving contextual details', () => {
-    expect(describeAuditDetails({ details: {
-      name: 'Gas', before: null, after: { name: 'Gas', isActive: true },
-    } }, true)).toEqual([]);
-    expect(describeAuditDetails({ details: {
-      name: 'Gas', before: { isActive: true }, after: { isActive: false },
-    } }, true)).toEqual(['Nombre: Gas']);
+    expect(
+      describeAuditDetails(
+        {
+          details: {
+            name: 'Gas',
+            before: null,
+            after: { name: 'Gas', isActive: true },
+          },
+        },
+        true,
+      ),
+    ).toEqual([]);
+    expect(
+      describeAuditDetails(
+        {
+          details: {
+            name: 'Gas',
+            before: { isActive: true },
+            after: { isActive: false },
+          },
+        },
+        true,
+      ),
+    ).toEqual(['Nombre: Gas']);
   });
 
   it('describes catalog, document and claim details without internal identifiers', () => {

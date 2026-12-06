@@ -1,0 +1,167 @@
+<section class="offers" aria-labelledby="admin-user-title">
+  <a class="offers__back" routerLink="/admin/usuarios">← Volver a usuarios</a>
+
+  @if (account.isLoading() && !account.hasValue()) {
+    <app-loading-state message="Cargando la cuenta…" />
+  } @else if (loadError(); as message) {
+    <h1 id="admin-user-title" class="offers__title">Cuenta</h1>
+    <app-error-alert [message]="message" (retry)="account.reload()" />
+  } @else if (user(); as user) {
+    <div class="users__header">
+      <h1 id="admin-user-title" class="offers__title">{{ user.firstName }} {{ user.lastName }}</h1>
+      <span class="user-status" [class]="'user-status user-status--' + user.status">
+        {{ statusLabels[user.status] }}
+      </span>
+    </div>
+
+    @if (notice(); as message) {
+      <p class="offers__notice" role="status">{{ message }}</p>
+    }
+
+    <div class="offers__card">
+      <dl class="offers__data">
+        <div>
+          <dt>Correo electrónico</dt>
+          <dd>{{ user.email }}</dd>
+        </div>
+        <div>
+          <dt>Roles</dt>
+          <dd>{{ roleList() }}</dd>
+        </div>
+        <div>
+          <dt>Teléfono</dt>
+          <dd>{{ user.phone ?? 'Sin teléfono' }}</dd>
+        </div>
+        <div>
+          <dt>Creada el</dt>
+          <dd>{{ user.createdAt | date: 'dd/MM/yyyy HH:mm' : timezone }}</dd>
+        </div>
+        <div>
+          <dt>Última modificación</dt>
+          <dd>{{ user.updatedAt | date: 'dd/MM/yyyy HH:mm' : timezone }}</dd>
+        </div>
+      </dl>
+    </div>
+
+    @if (isOwnAccount()) {
+      <p class="offers__notice offers__notice--waiting">
+        Es su propia cuenta. Edite sus datos en <a routerLink="/admin/mi-cuenta">Mi cuenta</a>.
+      </p>
+    } @else {
+      <section class="offers__card" aria-labelledby="admin-user-edit-title">
+        <h2 id="admin-user-edit-title" class="offers__subtitle">Datos personales</h2>
+        <p class="offers__muted">El correo electrónico no se puede modificar.</p>
+
+        @if (formErrors().length > 0) {
+          <div id="user-error-summary" class="form-alert" role="alert" tabindex="-1">
+            @for (message of formErrors(); track $index) {
+              <p>{{ message }}</p>
+            }
+          </div>
+        }
+
+        <form class="users__form" [formGroup]="form" (ngSubmit)="save()" novalidate>
+          <div class="users__row">
+            <div class="field">
+              <label class="field__label" for="user-firstName">Nombre</label>
+              <input
+                id="user-firstName"
+                class="field__input"
+                type="text"
+                formControlName="firstName"
+                autocomplete="off"
+                required
+                [attr.aria-invalid]="errorFor('firstName') ? 'true' : null"
+                [attr.aria-describedby]="describedBy('firstName')"
+              />
+              @if (errorFor('firstName'); as error) {
+                <p id="user-firstName-error" class="field__error">{{ error }}</p>
+              }
+            </div>
+            <div class="field">
+              <label class="field__label" for="user-lastName">Apellido</label>
+              <input
+                id="user-lastName"
+                class="field__input"
+                type="text"
+                formControlName="lastName"
+                autocomplete="off"
+                required
+                [attr.aria-invalid]="errorFor('lastName') ? 'true' : null"
+                [attr.aria-describedby]="describedBy('lastName')"
+              />
+              @if (errorFor('lastName'); as error) {
+                <p id="user-lastName-error" class="field__error">{{ error }}</p>
+              }
+            </div>
+          </div>
+          <div class="field">
+            <label class="field__label" for="user-phone">
+              Teléfono <span class="field__optional">(opcional)</span>
+            </label>
+            <input
+              id="user-phone"
+              class="field__input users__phone"
+              type="tel"
+              formControlName="phone"
+              autocomplete="off"
+              inputmode="tel"
+              [attr.aria-invalid]="errorFor('phone') ? 'true' : null"
+              [attr.aria-describedby]="describedBy('phone')"
+            />
+            @if (errorFor('phone'); as error) {
+              <p id="user-phone-error" class="field__error">{{ error }}</p>
+            }
+          </div>
+          <div class="users__submit">
+            <button type="submit" class="form-submit" [disabled]="saving()">
+              {{ saving() ? 'Guardando…' : 'Guardar cambios' }}
+            </button>
+          </div>
+        </form>
+      </section>
+
+      <section class="offers__card" aria-labelledby="admin-user-status-title">
+        <h2 id="admin-user-status-title" class="offers__subtitle">Estado de la cuenta</h2>
+        <p>
+          La cuenta está <strong>{{ statusLabels[user.status].toLowerCase() }}</strong>.
+          @if (user.status !== 'ACTIVO') {
+            No puede iniciar sesión.
+          }
+        </p>
+        @if (statusError(); as message) {
+          <p class="offers__error" role="alert">{{ message }}</p>
+        }
+        <div class="offers__actions">
+          @for (action of statusOptions(); track action) {
+            <button
+              type="button"
+              [class]="action === 'reactivate' ? 'offers__primary' : 'offers__secondary'"
+              (click)="ask(action)"
+            >
+              {{ actions[action].label }}
+            </button>
+          }
+        </div>
+      </section>
+    }
+  }
+</section>
+
+<app-confirm-dialog
+  [open]="selectedAction() !== null"
+  [heading]="selectedInfo()?.heading ?? ''"
+  [confirmLabel]="selectedInfo()?.label ?? ''"
+  dismissLabel="Volver"
+  titleId="admin-user-status-dialog-title"
+  [tone]="selectedAction() === 'reactivate' ? 'primary' : 'danger'"
+  [busy]="changingStatus()"
+  busyLabel="Guardando…"
+  (confirmed)="confirmStatus()"
+  (cancelled)="closeDialog()"
+>
+  @if (selectedInfo(); as info) {
+    <p>{{ info.explanation }}</p>
+  }
+  <p>El cambio queda registrado en la bitácora.</p>
+</app-confirm-dialog>

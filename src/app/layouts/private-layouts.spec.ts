@@ -60,12 +60,13 @@ const cases: LayoutCase[] = [
       ['Pedidos', '/admin/pedidos'],
       ['Categorías', '/admin/categorias'],
       ['Zonas', '/admin/zonas'],
+      ['Usuarios', '/admin/usuarios'],
       ['Recomendaciones', '/admin/recomendaciones'],
       ['Bitácora', '/admin/bitacora'],
       ['Reportes', '/admin/reportes'],
       ['Mi cuenta', '/admin/mi-cuenta'],
     ],
-    pending: ['Usuarios'],
+    pending: [],
   },
 ];
 

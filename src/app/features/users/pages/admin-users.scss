@@ -1,0 +1,108 @@
+// Estilos de las páginas de administración de cuentas («Usuarios»). Los botones, avisos y el
+// listado vienen de offer-pages.scss; los controles de formulario, del módulo form-controls.
+@use 'tokens';
+@use 'mixins';
+@use 'form-controls';
+
+@include form-controls.base;
+@include form-controls.alerts;
+@include form-controls.submit;
+@include form-controls.password;
+
+.users__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: tokens.$space-3;
+}
+
+.users__new {
+  text-decoration: none;
+}
+
+.users__search {
+  min-width: 16rem;
+  max-width: 100%;
+  min-height: 2.75rem;
+  padding: tokens.$space-2 tokens.$space-3;
+  border: 1px solid var(--color-control-border);
+  border-radius: tokens.$radius-md;
+  background-color: var(--color-surface);
+}
+
+.user-row {
+  display: grid;
+  align-content: start;
+  gap: tokens.$space-2;
+  min-width: 0;
+  padding: tokens.$space-4;
+  border: 1px solid var(--color-border);
+  border-radius: tokens.$radius-lg;
+  background-color: var(--color-surface);
+  overflow-wrap: anywhere;
+}
+
+.user-row__top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: tokens.$space-2;
+}
+
+.user-row__title {
+  font-size: 1.0625rem;
+
+  a {
+    color: var(--color-primary-dark);
+  }
+}
+
+.user-status {
+  padding: tokens.$space-1 tokens.$space-3;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  font-size: 0.875rem;
+  font-weight: tokens.$font-weight-semibold;
+}
+
+.user-status--ACTIVO {
+  border-color: var(--color-primary);
+  background-color: var(--color-primary-pale);
+  color: var(--color-primary-dark);
+}
+
+.user-status--SUSPENDIDO {
+  border-color: var(--color-danger);
+  color: var(--color-danger);
+}
+
+.users__form {
+  display: grid;
+  gap: tokens.$space-4;
+}
+
+.users__row {
+  display: grid;
+  gap: tokens.$space-4;
+
+  @include mixins.respond-up(sm) {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.users__phone {
+  max-width: 18rem;
+}
+
+.users__submit {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: tokens.$space-4;
+
+  .form-submit {
+    margin-top: 0;
+  }
+}
