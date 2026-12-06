@@ -4,23 +4,23 @@ Documentación técnica de los contratos **reales** entre el backend NestJS de S
 
 > **Fuente de verdad:** el código del backend. Si esta documentación y el código difieren, manda el código y hay que actualizar este documento.
 >
-> **Versión inspeccionada:** rama `integration/sprint-1` con sus cambios locales de integración (ver [09](09-gaps-and-pending-contracts.md), A2). Los #1–#81 se documentaron con las correcciones de cierre de T4; los #82–#115 (Sprint 1) se añadieron en [10](10-sprint1-endpoints.md).
+> **Versión inspeccionada:** `main` del backend con los PR del examen final integrados (recomendación, cancelación con resumen económico, auditoría, calificaciones, gestión de usuarios y priorización de reclamos). Los #1–#81 se documentaron con las correcciones de cierre de T4; los #82–#116 y #120, en [10](10-sprint1-endpoints.md); la recomendación, en [11](11-worker-recommendations.md).
 
 ## Índice
 
 | Archivo                                                              | Contenido                                                                                |
 | -------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
-| [01-endpoints-inventory.md](01-endpoints-inventory.md)               | Inventario completo de los 112 endpoints existentes                                      |
+| [01-endpoints-inventory.md](01-endpoints-inventory.md)               | Inventario completo de los 125 endpoints existentes                                      |
 | [02-request-dtos.md](02-request-dtos.md)                             | DTOs de entrada, validaciones y ejemplos                                                 |
 | [03-response-models.md](03-response-models.md)                       | Modelos de respuesta reales y ejemplos JSON                                              |
 | [04-enums-and-states.md](04-enums-and-states.md)                     | Enumeraciones, estados y transiciones comprobadas                                        |
 | [05-auth-and-permissions.md](05-auth-and-permissions.md)             | Autenticación, autorización y visibilidad de datos                                       |
 | [06-file-contracts.md](06-file-contracts.md)                         | Subida, descarga y procesamiento de archivos                                             |
-| [07-angular-types.md](07-angular-types.md)                           | Interfaces TypeScript propuestas para #1–#81 y enumeraciones compartidas; #82–#112 en 10 |
+| [07-angular-types.md](07-angular-types.md)                           | Interfaces TypeScript propuestas para #1–#81 y enumeraciones compartidas; #82–#116 en 10 |
 | [08-feature-mapping.md](08-feature-mapping.md)                       | Correspondencia con los 12 módulos funcionales (RF-01 a RF-56)                           |
 | [09-gaps-and-pending-contracts.md](09-gaps-and-pending-contracts.md) | Faltantes, inconsistencias y contratos pendientes                                        |
-| [10-sprint1-endpoints.md](10-sprint1-endpoints.md)                   | Flujo del trabajo, reclamos, pagos, calificaciones, agenda y seguimiento (#82–#112)      |
-| [11-worker-recommendations.md](11-worker-recommendations.md)         | Recomendación de trabajadores y sus criterios (#116–#119)                                |
+| [10-sprint1-endpoints.md](10-sprint1-endpoints.md)                   | Flujo del trabajo, reclamos, pagos, calificaciones, agenda y seguimiento (#82–#116, #120) |
+| [11-worker-recommendations.md](11-worker-recommendations.md)         | Recomendación de trabajadores y sus criterios (#117–#119, #122)                          |
 
 ## Cómo usar esta documentación
 
@@ -74,17 +74,10 @@ En 02 se indica para cada propiedad cuál de los tres casos aplica.
 
 Esta carpeta es la copia de `backend/docs/frontend-api-contracts` usada por Angular. Donde un documento y el código del backend difieren, manda el código.
 
-Última sincronización: 2026-11-25, contra el commit `2918395` de `main` del backend, cuyos controllers declaran **115 endpoints** (#1–#115).
+Última sincronización: diciembre de 2026, contra `main` del backend con los PR del examen final integrados, cuyos controllers declaran **125 endpoints** (#1–#125).
 
 **Cambios aplicados solo en esta copia:** los enlaces a archivos del repositorio del backend (`src/…` y `docs/MATRIZ_REQUERIMIENTOS.md`) se dejaron como texto.
 
-**Discrepancias detectadas en la documentación sincronizada:**
-
-| #   | Documentación                                                                                                                 | Realidad                                                                                                        |
-| --- | ----------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
-| S1  | Los encabezados de 01 y de este README hablan de 112 endpoints                                                                | El inventario numera hasta #115 y los controllers declaran 115 rutas                                            |
-| S2  | 04 indica que nadie escribe `AdditionalBudgetStatus.RECHAZADO` y que la salida por rechazo del adicional no está implementada | La tabla de transiciones del mismo archivo y 10 documentan #113, que existe en `service-workflow.controller.ts` |
-| S3  | 09 (A2) dice que los módulos del Sprint 1 no están en `main`                                                                  | Ya están fusionados y registrados en `app.module.ts`                                                            |
-| S4  | 07 solo tipifica #1–#81                                                                                                       | Los tipos de #82–#115 se toman de 10                                                                            |
+**Discrepancia conocida:** 07 solo tipifica #1–#81; los tipos de #82 en adelante se toman de 10 y 11.
 
 **Decisión del frontend que se mantiene:** `environment.apiBaseUrl = '/api'` con el proxy de `proxy.conf.json`, en lugar de apuntar a `http://localhost:3000/api`.

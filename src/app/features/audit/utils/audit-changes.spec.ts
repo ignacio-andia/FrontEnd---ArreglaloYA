@@ -63,6 +63,49 @@ describe('auditChanges', () => {
     ).toEqual(['Nombre', 'Apellido', 'Correo electrónico', 'Roles']);
   });
 
+  it('muestra la prioridad, el responsable y la fecha límite de un reclamo', () => {
+    expect(
+      auditChanges({
+        orderId: 'o1',
+        before: {
+          dueAt: '2026-12-08T16:00:00.000Z',
+          priority: 'MEDIA',
+          assignedToId: null,
+        },
+        after: {
+          dueAt: '2026-12-06T16:00:00.000Z',
+          priority: 'URGENTE',
+          assignedToId: 'a1b2c3d4-0000-4000-8000-000000000001',
+        },
+      }),
+    ).toEqual([
+      { field: 'priority', label: 'Prioridad', before: 'Media', after: 'Urgente' },
+      {
+        field: 'assignedToId',
+        label: 'Responsable',
+        before: 'Sin responsable',
+        after: 'Cuenta a1b2c3d4',
+        afterPath: '/admin/usuarios/a1b2c3d4-0000-4000-8000-000000000001',
+      },
+      {
+        field: 'dueAt',
+        label: 'Fecha límite',
+        before: '08/12/2026 12:00',
+        after: '06/12/2026 12:00',
+      },
+    ]);
+  });
+
+  it('no muestra un responsable que no cambió', () => {
+    const admin = 'a1b2c3d4-0000-4000-8000-000000000001';
+    expect(
+      auditChanges({
+        before: { priority: 'ALTA', assignedToId: admin },
+        after: { priority: 'BAJA', assignedToId: admin },
+      }),
+    ).toEqual([{ field: 'priority', label: 'Prioridad', before: 'Alta', after: 'Baja' }]);
+  });
+
   it('no repite los cambios de estado ni muestra identificadores internos', () => {
     expect(auditChanges({ fromStatus: 'ACTIVO', toStatus: 'SUSPENDIDO' })).toEqual([]);
     expect(auditChanges({ fromZoneId: 'a1', toZoneId: 'b2' })).toEqual([]);
