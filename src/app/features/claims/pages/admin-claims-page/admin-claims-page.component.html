@@ -2,6 +2,10 @@
   <h1 id="claims-title" class="offers__title">Reclamos</h1>
   <p class="offers__intro">Ordenados por prioridad y fecha límite: primero los más urgentes.</p>
 
+@if (summary.hasValue()) {
+  <app-claims-summary [summary]="summary.value()" />
+}
+
   <div class="offers__filters">
     <label for="claims-status">Estado</label>
     <select id="claims-status" [formControl]="statusFilter">
@@ -38,13 +42,14 @@
       }
     </select>
 
-    <button
+       <button
       type="button"
       class="offers__secondary"
       [disabled]="claims.isLoading()"
-      (click)="claims.reload()"
+      (click)="refresh()"
     >
-      Actualizar
+
+    Actualizar
     </button>
     @if (filtered()) {
       <button type="button" class="offers__secondary" (click)="clearFilters()">
