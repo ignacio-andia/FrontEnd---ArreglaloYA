@@ -1,8 +1,18 @@
 import { DatePipe } from '@angular/common';
-import { Component, DestroyRef, effect, inject, input, output, signal } from '@angular/core';
+import {
+  Component,
+  DestroyRef,
+  computed,
+  effect,
+  inject,
+  input,
+  output,
+  signal,
+} from '@angular/core';
 import { rxResource, takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NonNullableFormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { finalize } from 'rxjs';
+import { SessionStore } from '../../../../core/auth/session.store';
 import { apiErrorMessages } from '../../../../shared/utils/api-error-message';
 import { DISPLAY_TIMEZONE } from '../../../../shared/utils/display-timezone';
 import {
@@ -31,7 +41,7 @@ export function toLocalInput(iso: string): string {
  * Prioridad, responsable y fecha límite de un reclamo. Muestra los valores actuales y, mientras
  * el reclamo no esté resuelto, permite cambiarlos. Las reglas (responsable administrador activo,
  * fecha futura y a 30 días como máximo, plazo automático por prioridad) las aplica el backend:
- * aquí solo se muestran sus mensajes.
+ * aquí solo se muestran sus mensajes. "Asignármelo" es un atajo que solo cambia el responsable.
  */
 @Component({
   selector: 'app-claim-assignment',
@@ -43,6 +53,7 @@ export class ClaimAssignmentComponent {
   private readonly claimsApi = inject(ClaimsApiService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly fb = inject(NonNullableFormBuilder);
+  private readonly session = inject(SessionStore);
 
   readonly claim = input.required<Claim>();
   readonly changed = output<ClaimChange>();
@@ -55,6 +66,15 @@ export class ClaimAssignmentComponent {
   protected readonly sending = signal(false);
   protected readonly assignees = rxResource({
     stream: () => this.claimsApi.listAssignees(),
+  });
+
+  /** Id del administrador con sesión. */
+  private readonly myId = computed(() => this.session.user()?.id ?? null);
+  /** "Asignármelo" aparece si hay sesión, el reclamo sigue abierto y no es ya mío. */
+  protected readonly canTakeIt = computed(() => {
+    const me = this.myId();
+    const current = this.claim();
+    return me !== null && current.status !== 'RESUELTO' && current.assignee?.id !== me;
   });
 
   protected readonly form = this.fb.group({
@@ -82,18 +102,38 @@ export class ClaimAssignmentComponent {
     this.form.controls.dueAt.markAsDirty();
   }
 
+  /**
+   * Atajo: el administrador con sesión se vuelve responsable. Misma prioridad y sin dueAt, así el
+   * backend conserva la fecha límite (RN-4: reasignar no regala tiempo). Asignarse a uno mismo no
+   * genera aviso (RN-9).
+   */
+  protected assignToMe(): void {
+    const me = this.myId();
+    if (me === null) {
+      return;
+    }
+    this.send({ priority: this.claim().priority, assignedToId: me }, 'Te asignaste el reclamo.');
+  }
+
   protected save(): void {
+    const { priority, assignedToId, dueAt } = this.form.getRawValue();
+    const dueAtChanged = this.form.controls.dueAt.dirty && dueAt !== '';
+    this.send(
+      {
+        priority,
+        assignedToId: assignedToId || null,
+        // Solo se envía si el administrador escribió otra fecha.
+        ...(dueAtChanged ? { dueAt: new Date(dueAt).toISOString() } : {}),
+      },
+      'Asignación guardada.',
+    );
+  }
+
+  /** Envía el cambio una sola vez a la vez y avisa el resultado a la página. */
+  private send(request: UpdateClaimAssignmentRequest, message: string): void {
     if (this.sending()) {
       return;
     }
-    const { priority, assignedToId, dueAt } = this.form.getRawValue();
-    const dueAtChanged = this.form.controls.dueAt.dirty && dueAt !== '';
-    const request: UpdateClaimAssignmentRequest = {
-      priority,
-      assignedToId: assignedToId || null,
-      // Solo se envía si el administrador escribió otra fecha.
-      ...(dueAtChanged ? { dueAt: new Date(dueAt).toISOString() } : {}),
-    };
     this.sending.set(true);
     this.failed.emit([]);
     this.claimsApi
@@ -103,7 +143,7 @@ export class ClaimAssignmentComponent {
         takeUntilDestroyed(this.destroyRef),
       )
       .subscribe({
-        next: (claim) => this.changed.emit({ claim, message: 'Asignación guardada.' }),
+        next: (claim) => this.changed.emit({ claim, message }),
         error: (error: unknown) => this.failed.emit(apiErrorMessages(error, SAVE_ERROR)),
       });
   }
