@@ -33,3 +33,21 @@ export interface NotificationsQuery {
   page?: number;
   limit?: number;
 }
+
+/** Tipos que se refieren a un reclamo que gestiona un administrador (RN-9 y RN-10). */
+const ADMIN_CLAIM_TYPES: readonly string[] = ['RECLAMO_ASIGNADO', 'RECLAMO_VENCIDO'];
+
+/**
+ * Ruta a la que lleva una notificación, o `null` si no tiene enlace. Por ahora solo los avisos de
+ * reclamos para administradores; el resto se sigue leyendo en la bandeja.
+ */
+export function notificationLink(notification: AppNotification): string | null {
+  if (
+    notification.resourceType === 'RECLAMO' &&
+    notification.resourceId !== null &&
+    ADMIN_CLAIM_TYPES.includes(notification.type)
+  ) {
+    return `/admin/reclamos/${notification.resourceId}`;
+  }
+  return null;
+}
