@@ -1,7 +1,7 @@
 import { DatePipe } from '@angular/common';
 import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
 import { rxResource, takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
-import { ActivatedRoute, Params, Router } from '@angular/router';
+import { ActivatedRoute, Params, Router, RouterLink } from '@angular/router';
 import { finalize } from 'rxjs';
 import { EmptyStateComponent } from '../../../../shared/components/empty-state/empty-state.component';
 import { ErrorAlertComponent } from '../../../../shared/components/error-alert/error-alert.component';
@@ -9,7 +9,7 @@ import { LoadingStateComponent } from '../../../../shared/components/loading-sta
 import { PaginatorComponent } from '../../../../shared/components/paginator/paginator.component';
 import { apiErrorMessages } from '../../../../shared/utils/api-error-message';
 import { DISPLAY_TIMEZONE } from '../../../../shared/utils/display-timezone';
-import { AppNotification } from '../../models/notification.model';
+import { AppNotification, notificationLink } from '../../models/notification.model';
 import { NotificationsApiService } from '../../services/notifications-api.service';
 import { UnreadNotificationsStore } from '../../services/unread-notifications.store';
 
@@ -30,6 +30,7 @@ const MARK_ERROR = 'No se pudo marcar la notificación. Inténtelo de nuevo.';
     ErrorAlertComponent,
     LoadingStateComponent,
     PaginatorComponent,
+    RouterLink,
   ],
   templateUrl: './notifications-page.component.html',
   styleUrls: ['../../../offers/offer-pages.scss', './notifications-page.component.scss'],
@@ -38,6 +39,8 @@ export class NotificationsPageComponent {
   private readonly api = inject(NotificationsApiService);
   private readonly store = inject(UnreadNotificationsStore);
   private readonly route = inject(ActivatedRoute);
+/** Ruta de cada aviso (o null), para el enlace "Ver reclamo". */
+protected readonly linkOf = notificationLink;
   private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
 

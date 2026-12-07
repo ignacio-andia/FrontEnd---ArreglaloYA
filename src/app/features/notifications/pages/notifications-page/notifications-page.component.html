@@ -69,6 +69,9 @@
             </time>
           </div>
           <p class="notification__message">{{ notification.message }}</p>
+                    @if (linkOf(notification); as link) {
+            <a class="notification__link" [routerLink]="link">Ver reclamo</a>
+          }
           @if (notification.readAt === null) {
             <button
               type="button"
