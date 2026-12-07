@@ -51,6 +51,11 @@
         Quitar filtros
       </button>
     }
+        @if (myId(); as me) {
+      <button type="button" class="offers__secondary claims__mine" (click)="showMine(me)">
+        Mis reclamos
+      </button>
+    }
   </div>
 
   @if (claims.isLoading() && !claims.hasValue()) {
