@@ -132,4 +132,9 @@ export interface Workflow {
   additionalBudgets: AdditionalBudget[];
   execution: Execution | null;
   noShowReport: NoShowReport | null;
+    /**
+   * RF-36: desde cuándo se puede reportar la inasistencia (inicio acordado + tolerancia de 30
+   * min). `null` si ya no corresponde: otro estado o ya reportada.
+   */
+  noShowReportableFrom: string | null;
 }

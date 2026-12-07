@@ -5,7 +5,15 @@
   </p>
   @if (alreadyReported()) {
     <p class="special__muted">
-      Ya reportó la inasistencia del trabajador: consta en «Estado del servicio».
+      Ya reportó la inasistencia del trabajador: consta en «Estado del servicio». Si cancela el
+      trabajo, corresponde la devolución total del anticipo.
+    </p>
+  }
+  @if (waitingUntil(); as from) {
+    <p class="special__muted special__wait">
+      Si el trabajador no llega, podrá reportarlo desde las
+      {{ from | date: 'HH:mm' : timezone }} del {{ from | date: 'dd/MM/yyyy' : timezone }}
+      (tolerancia de espera después de la hora acordada).
     </p>
   }
   <div class="special__actions">
@@ -73,9 +81,9 @@
     Quedará registrado con la fecha y hora actuales y se avisará al trabajador y al equipo. Solo se
     admite un reporte por pedido.
   </p>
-  <p>
-    <strong>No cancela el pedido</strong> ni cambia su estado, y no aplica una penalización
-    automática.
+    <p>
+    <strong>No cancela el pedido</strong> ni cambia su estado. El equipo lo revisará y puede
+    tomar medidas con el trabajador.
   </p>
   <div class="field">
     <label class="field__label" for="no-show-description">

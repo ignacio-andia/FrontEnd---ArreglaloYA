@@ -10,6 +10,8 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
+import { DatePipe } from '@angular/common';
+import { DISPLAY_TIMEZONE } from '../../../../shared/utils/display-timezone';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NonNullableFormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { Observable, finalize } from 'rxjs';
@@ -35,12 +37,11 @@ const REPORT_ERROR = 'No se pudo registrar el reporte. Inténtelo de nuevo más 
 /**
  * Situaciones especiales que el cliente resuelve sobre un trabajo acordado: «Cancelar trabajo»
  * (#90, RF-34) y «El trabajador no llegó» (#91, RF-36). La plataforma no decide nada sobre el
- * dinero ya pagado ni penaliza por el reporte. La tolerancia de espera no está definida: no se
- * impone ninguna.
+ * dinero ya pagado ni penaliza por el reporte. El reporte se ofrece desde la hora de inicio acordada + la tolerancia (30 min, RF-36), que calcula el backend.
  */
 @Component({
   selector: 'app-client-actions',
-  imports: [ReactiveFormsModule, CancellationReasonComponent, ConfirmDialogComponent],
+  imports: [DatePipe, ReactiveFormsModule, CancellationReasonComponent, ConfirmDialogComponent],
   templateUrl: './client-actions.component.html',
   styleUrl: './client-actions.component.scss',
 })
@@ -67,11 +68,30 @@ export class ClientActionsComponent {
   private readonly descriptionField =
     viewChild<ElementRef<HTMLTextAreaElement>>('descriptionField');
 
-  /** El reporte se ofrece antes de la visita y del inicio, y solo uno por pedido. */
-  protected readonly canReport = computed(
-    () =>
-      NO_SHOW_STATUSES.includes(this.workflow().status) && this.workflow().noShowReport === null,
-  );
+    protected readonly timezone = DISPLAY_TIMEZONE;
+  /** Hora actual; se actualiza cada 30 s para que el botón aparezca al cumplirse la tolerancia. */
+  private readonly now = signal(Date.now());
+
+  /** Desde cuándo se puede reportar (lo calcula el backend), si corresponde reportar. */
+  private readonly reportableFrom = computed(() => {
+    const { status, noShowReport, noShowReportableFrom } = this.workflow();
+    return NO_SHOW_STATUSES.includes(status) && noShowReport === null ? noShowReportableFrom : null;
+  });
+  /** RF-36: se ofrece antes de la visita y del inicio, tras la tolerancia y solo una vez. */
+   protected readonly canReport = computed(() => {
+    const from = this.reportableFrom();
+    return from !== null && Date.parse(from) <= this.now();
+  });
+  /** Todavía dentro de la tolerancia: se dice desde cuándo se podrá reportar. */
+  protected readonly waitingUntil = computed(() => {
+    const from = this.reportableFrom();
+    return from !== null && Date.parse(from) > this.now() ? from : null;
+  });
+
+  constructor() {
+    const timer = setInterval(() => this.now.set(Date.now()), 30_000);
+    this.destroyRef.onDestroy(() => clearInterval(timer));
+  }
   protected readonly alreadyReported = computed(() => this.workflow().noShowReport !== null);
 
   protected readonly pendingBudget = computed(() =>

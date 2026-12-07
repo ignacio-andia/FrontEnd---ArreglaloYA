@@ -424,7 +424,20 @@ describe('TrackingPageComponent: special situations', () => {
         expect(cancelButton()).not.toBeNull();
       },
     );
+    it('waits for the tolerance and says from when it can be reported (RF-36)', async () => {
+      const from = new Date(Date.now() + 20 * 60_000).toISOString();
+      await open('ACORDADO', { noShowReportableFrom: from });
 
+      expect(reportButton()).toBeNull();
+      expect(view.content()).toContain('podrá reportarlo desde las');
+      expect(cancelButton()).not.toBeNull();
+    });
+
+    it('says the advance is returned in full when cancelling after reporting (RF-36)', async () => {
+      await open('ACORDADO', { noShowReport: REPORT, noShowReportableFrom: null });
+
+      expect(view.content()).toContain('devolución total del anticipo');
+    });
     it('is not offered again once reported', async () => {
       await open('ACORDADO', { noShowReport: REPORT });
 
@@ -439,9 +452,9 @@ describe('TrackingPageComponent: special situations', () => {
 
       const text = dialog()!.textContent!.replace(/\s+/g, ' ');
       expect(text).toContain('No cancela el pedido');
-      expect(text).toContain('no aplica una penalización');
+      expect(text).toContain('El equipo lo revisará');
       expect(text).toContain('un reporte por pedido');
-      expect(text).not.toMatch(/minutos|tolerancia|reembolso/i);
+      expect(text).not.toMatch(/reembolso/i);
       await view.click('dialog[open] .dialog__cancel');
       view.http.expectNone(NO_SHOW);
     });
