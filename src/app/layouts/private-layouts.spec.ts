@@ -59,6 +59,7 @@ const cases: LayoutCase[] = [
     links: [
       ['Resumen', '/admin'],
       ['Reclamos', '/admin/reclamos'],
+      ['Inasistencias', '/admin/inasistencias'],
       ['Verificación de trabajadores', '/admin/trabajadores'],
       ['Cambios de zona', '/admin/cambios-de-zona'],
       ['Pedidos', '/admin/pedidos'],
