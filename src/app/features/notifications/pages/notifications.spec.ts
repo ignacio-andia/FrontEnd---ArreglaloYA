@@ -68,6 +68,40 @@ describe('notifications page (RF-33)', () => {
     expect(items[1].querySelector('.notification__mark')).toBeNull();
   });
 
+    it('links the claim notices for administrators and nothing else (RN-9, RN-10)', async () => {
+    await open(
+      [
+        notification({
+          id: 'n1',
+          type: 'RECLAMO_VENCIDO',
+          title: 'Reclamo vencido',
+          resourceType: 'RECLAMO',
+          resourceId: 'c1a1b2c3-0000-4000-8000-000000000001',
+        }),
+        notification({
+          id: 'n2',
+          type: 'RECLAMO_ASIGNADO',
+          title: 'Reclamo asignado',
+          resourceType: 'RECLAMO',
+          resourceId: 'c1a1b2c3-0000-4000-8000-000000000002',
+        }),
+        notification({ id: 'n3', type: 'RECLAMO_RESUELTO', resourceType: 'RECLAMO', resourceId: 'x' }),
+        notification({ id: 'n4' }),
+      ],
+      4,
+    );
+
+    const links = Array.from(view.root().querySelectorAll('.notification')).map(
+      (item) => item.querySelector('a.notification__link')?.getAttribute('href') ?? null,
+    );
+    expect(links).toEqual([
+      '/admin/reclamos/c1a1b2c3-0000-4000-8000-000000000001',
+      '/admin/reclamos/c1a1b2c3-0000-4000-8000-000000000002',
+      null,
+      null,
+    ]);
+  });
+  
   it('says when there are no notifications', async () => {
     await open([], 0);
 
