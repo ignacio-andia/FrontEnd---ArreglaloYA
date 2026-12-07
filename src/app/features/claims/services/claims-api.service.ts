@@ -13,6 +13,7 @@ import {
   CreateClaimRequest,
   DecideClaimRequest,
   UpdateClaimAssignmentRequest,
+  ClaimsSummary,
 } from '../models/claim.model';
 
 /** Reclamos de un pedido. Un pedido ajeno responde 404. */
@@ -53,6 +54,11 @@ export class ClaimsApiService {
       }
     }
     return this.http.get<PaginatedResponse<ClaimSummary>>(apiUrl('admin', 'claims'), { params });
+  }
+
+  /** `GET /admin/claims/summary` (RF-51): contadores del panel; solo administradores. */
+  summary(): Observable<ClaimsSummary> {
+    return this.http.get<ClaimsSummary>(apiUrl('admin', 'claims', 'summary'));
   }
 
   /** `GET /admin/claims/assignees`: administradores activos que pueden ser responsables. */

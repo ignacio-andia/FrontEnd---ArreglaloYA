@@ -154,3 +154,15 @@ export interface CreateClaimRequest {
   description: string;
   images: readonly File[];
 }
+
+/**
+ * `GET /admin/claims/summary` (RF-51): contadores de reclamos pendientes (ABIERTO o EN_REVISION).
+ * Usa las mismas reglas que el filtro `situacion`, así cada número coincide con su lista.
+ */
+export interface ClaimsSummary {
+  pending: number;
+  overdue: number;
+  unassigned: number;
+  byPriority: Readonly<Record<ClaimPriority, number>>;
+  generatedAt: string;
+}
