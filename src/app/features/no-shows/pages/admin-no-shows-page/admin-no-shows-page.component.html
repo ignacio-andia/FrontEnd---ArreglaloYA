@@ -1,0 +1,83 @@
+<section class="offers" aria-labelledby="no-shows-title">
+  <h1 id="no-shows-title" class="offers__title">Inasistencias</h1>
+  <p class="offers__intro">
+    Reportes de clientes cuyo trabajador no llegó, después de la tolerancia de espera. Revise cada
+    uno y registre una medida.
+  </p>
+
+  <div class="offers__filters">
+    <label for="no-shows-state">Estado</label>
+    <select id="no-shows-state" [formControl]="stateFilter">
+      <option value="">Todas</option>
+      @for (option of states; track option) {
+        <option [value]="option">{{ stateLabels[option] }}</option>
+      }
+    </select>
+  </div>
+
+  @if (worker()) {
+    <p class="no-shows__history" role="status">
+      Historial de {{ workerName() ?? 'un trabajador' }}
+      <button type="button" class="offers__secondary" (click)="clearWorker()">
+        Ver todos los trabajadores
+      </button>
+    </p>
+  }
+
+  @if (noShows.isLoading() && !noShows.hasValue()) {
+    <app-loading-state message="Cargando las inasistencias…" />
+  } @else if (errorMessage(); as message) {
+    <app-error-alert [message]="message" (retry)="noShows.reload()" />
+  } @else if (items().length === 0) {
+    <app-empty-state heading="No hay inasistencias para mostrar." />
+  } @else {
+    <ul class="offers__list">
+      @for (item of items(); track item.id) {
+        <li class="no-show">
+          <p class="no-show__head">
+            <strong>{{ name(item.worker) }}</strong>
+            @if (item.worker; as person) {
+              <button type="button" class="no-show__history" (click)="showHistory(person.id)">
+                {{ item.workerNoShows }}
+                {{ item.workerNoShows === 1 ? 'inasistencia' : 'inasistencias' }}
+              </button>
+            }
+          </p>
+          <p class="offers__muted">
+            Reportada el {{ item.reportedAt | date: 'dd/MM/yyyy HH:mm' : timezone }} por
+            {{ name(item.client) }} · Pedido
+            <a [routerLink]="['/admin/pedidos', item.orderId]">{{ item.orderId.slice(0, 8) }}</a>
+          </p>
+          @if (item.description) {
+            <p class="no-show__description">«{{ item.description }}»</p>
+          }
+          @if (item.measure; as measure) {
+            <p class="no-show__measure" [attr.data-measure]="measure">
+              Medida: <strong>{{ measureLabels[measure] }}</strong> — {{ item.measureNote }}
+              @if (item.measuredAt; as measuredAt) {
+                <span class="offers__muted">
+                  ({{ name(item.measuredBy) }},
+                  {{ measuredAt | date: 'dd/MM/yyyy HH:mm' : timezone }})
+                </span>
+              }
+            </p>
+          } @else {
+            <app-no-show-measure [report]="item" (measured)="onMeasured()" />
+          }
+        </li>
+      }
+    </ul>
+    @if (meta(); as current) {
+      @if (current.totalPages > 1) {
+        <app-paginator
+          label="Páginas de inasistencias"
+          [page]="current.page"
+          [totalPages]="current.totalPages"
+          [total]="current.total"
+          [busy]="noShows.isLoading()"
+          (pageChange)="goToPage($event)"
+        />
+      }
+    }
+  }
+</section>
