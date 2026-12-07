@@ -1,0 +1,31 @@
+@use 'tokens';
+
+.claim-history__summary {
+  cursor: pointer;
+  color: var(--color-primary-dark);
+  font-size: 1.125rem;
+  font-weight: tokens.$font-weight-semibold;
+}
+
+.claim-history__list {
+  display: grid;
+  gap: tokens.$space-3;
+  margin-top: tokens.$space-3;
+  padding-left: 0;
+  list-style: none;
+}
+
+.claim-history__entry {
+  padding-left: tokens.$space-3;
+  border-left: 3px solid var(--color-primary);
+}
+
+.claim-history__meta {
+  color: var(--color-text-secondary);
+  font-size: 0.875rem;
+}
+
+.claim-history__changes {
+  margin: tokens.$space-1 0 0;
+  padding-left: tokens.$space-4;
+}

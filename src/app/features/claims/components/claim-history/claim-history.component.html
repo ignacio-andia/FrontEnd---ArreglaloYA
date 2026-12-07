@@ -1,0 +1,47 @@
+<details class="offers__card claim-history" (toggle)="toggled($event)">
+  <summary class="claim-history__summary">Historial de cambios</summary>
+
+  @if (entries.isLoading() && !entries.hasValue()) {
+    <app-loading-state message="Cargando el historial…" />
+  } @else if (errorMessage(); as message) {
+    <app-error-alert [message]="message" (retry)="entries.reload()" />
+  } @else if (entries.hasValue()) {
+    @if (entries.value().length === 0) {
+      <p class="offers__muted">
+        Todavía no hubo cambios de prioridad, responsable, fecha límite ni estado.
+      </p>
+    } @else {
+      <ol class="claim-history__list">
+        @for (entry of entries.value(); track entry.id) {
+          <li class="claim-history__entry">
+            <p class="claim-history__meta">
+              <time [attr.datetime]="entry.at">{{
+                entry.at | date: 'dd/MM/yyyy HH:mm' : timezone
+              }}</time>
+              · {{ entry.actor.firstName }} {{ entry.actor.lastName }}
+            </p>
+            <ul class="claim-history__changes">
+              @for (change of entry.changes; track change.field) {
+                <li>
+                  @if (change.field === 'priority') {
+                    Prioridad: {{ priorityLabels[change.from] }} →
+                    <strong>{{ priorityLabels[change.to] }}</strong>
+                  } @else if (change.field === 'assignee') {
+                    Responsable: {{ person(change.from) }} →
+                    <strong>{{ person(change.to) }}</strong>
+                  } @else if (change.field === 'dueAt') {
+                    Fecha límite: {{ change.from | date: 'dd/MM/yyyy HH:mm' : timezone }} →
+                    <strong>{{ change.to | date: 'dd/MM/yyyy HH:mm' : timezone }}</strong>
+                  } @else {
+                    Estado: {{ statusLabels[change.from] }} →
+                    <strong>{{ statusLabels[change.to] }}</strong>
+                  }
+                </li>
+              }
+            </ul>
+          </li>
+        }
+      </ol>
+    }
+  }
+</details>
