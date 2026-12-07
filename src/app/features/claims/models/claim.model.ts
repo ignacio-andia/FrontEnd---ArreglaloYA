@@ -48,6 +48,21 @@ export interface ClaimAssignee {
   lastName: string;
 }
 
+/** Un cambio del historial del reclamo (`ClaimHistoryChange` del backend). Solo lo que cambió. */
+export type ClaimHistoryChange =
+  | { field: 'priority'; from: ClaimPriority; to: ClaimPriority }
+  | { field: 'assignee'; from: ClaimAssignee | null; to: ClaimAssignee | null }
+  | { field: 'dueAt'; from: string; to: string }
+  | { field: 'status'; from: ClaimStatus; to: ClaimStatus };
+
+/** `GET /admin/claims/:claimId/history` (RN-7): quién, cuándo y qué cambió. */
+export interface ClaimHistoryEntry {
+  id: string;
+  at: string;
+  actor: ClaimAssignee;
+  changes: ClaimHistoryChange[];
+}
+
 /** Límite de `CreateClaimDto.description`. */
 export const CLAIM_DESCRIPTION_MAX_LENGTH = 2000;
 /** Límite de `decision` y `justification` en `DecideClaimDto`. */
