@@ -31,7 +31,9 @@
       (failed)="onActionFailed($event)"
     />
 
+    <app-claim-history [claim]="current" />
     @if (current.status !== 'RESUELTO') {
+      
       <app-claim-resolution
         [claim]="current"
         [refreshing]="claim.isLoading()"
