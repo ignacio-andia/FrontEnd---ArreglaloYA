@@ -3,7 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { SessionStore } from '../../../core/auth/session.store';
 import { apiUrl } from '../../../core/http/api-url';
 import { ORDER_ID, page, setupOfferPage } from '../../offers/testing/offers.fixtures';
-import { stubObjectUrls } from '../../orders/testing/order.fixtures';
+import { CLIENT, stubObjectUrls } from '../../orders/testing/order.fixtures';
 import { receipts } from '../../payments/testing/payments.fixtures';
 import { event, timeline } from '../../workflow/testing/workflow.fixtures';
 import { ADMIN_CLAIMS_ROUTES } from '../claims.routes';
@@ -105,6 +105,17 @@ describe('administration of claims', () => {
       expect(await open('/admin/reclamos?estado=OTRO&pagina=-2')).toBe('page=1&limit=20');
     });
 
+    it('shows my pending claims with "Mis reclamos"', async () => {
+      await open();
+
+      await view.click('.claims__mine');
+      const request = await listRequest();
+      expect(request.request.params.get('assigneeId')).toBe(CLIENT.id);
+      expect(request.request.params.get('situation')).toBe('PENDIENTE');
+      request.flush(page([]));
+      await view.render();
+    });
+    
     it('pages through the results', async () => {
       await open('/admin/reclamos', {
         data: [row()],
