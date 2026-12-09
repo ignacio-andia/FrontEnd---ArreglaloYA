@@ -49,6 +49,8 @@ export function offer(overrides: Partial<Offer> = {}): Offer {
     closedAt: null,
     createdAt: '2026-11-20T14:00:00.000Z',
     updatedAt: '2026-11-20T14:00:00.000Z',
+    validityHours: 24,
+    maxRounds: 3,
     ...overrides,
   };
 }

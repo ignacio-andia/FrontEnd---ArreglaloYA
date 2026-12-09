@@ -15,6 +15,7 @@ const ELIGIBLE = {
   reason: null,
   pendingZoneChangeRequest: null,
 };
+const RULES = { version: 2, offerValidityHours: 48, maxRounds: 5 };
 
 describe('CreateOfferPageComponent', () => {
   let view: Awaited<ReturnType<typeof setupOfferPage>>;
@@ -40,6 +41,7 @@ describe('CreateOfferPageComponent', () => {
     await view.answer('worker-profile/me/eligibility', ELIGIBLE);
     await view.answer(`orders/available/${ORDER_ID}`, workerOrder());
     await view.answer('worker-profile/me/eligibility', { ...ELIGIBLE, canTakeNewWork });
+    await view.answer('negotiation-settings', RULES);
   }
 
   async function fill(start = '2099-01-15T10:30'): Promise<void> {
@@ -95,6 +97,10 @@ describe('CreateOfferPageComponent', () => {
 
     expect(view.content()).toContain('Revise su oferta');
     expect(view.content()).toContain('15/01/2099 10:30 (hora de Bolivia)');
+    // Las reglas vigentes (RF-23), no las de una oferta anterior.
+    expect(view.content()).toContain(
+      'La oferta vence a las 48 horas de la última propuesta y la negociación admite hasta 5 rondas',
+    );
     view.http.expectNone((request) => request.method === 'POST');
 
     await send();
