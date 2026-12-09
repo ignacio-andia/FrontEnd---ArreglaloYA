@@ -10,7 +10,7 @@ Documentación técnica de los contratos **reales** entre el backend NestJS de S
 
 | Archivo                                                              | Contenido                                                                                |
 | -------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
-| [01-endpoints-inventory.md](01-endpoints-inventory.md)               | Inventario completo de los 128 endpoints existentes                                      |
+| [01-endpoints-inventory.md](01-endpoints-inventory.md)               | Inventario completo de los 129 endpoints existentes                                      |
 | [02-request-dtos.md](02-request-dtos.md)                             | DTOs de entrada, validaciones y ejemplos                                                 |
 | [03-response-models.md](03-response-models.md)                       | Modelos de respuesta reales y ejemplos JSON                                              |
 | [04-enums-and-states.md](04-enums-and-states.md)                     | Enumeraciones, estados y transiciones comprobadas                                        |
@@ -21,7 +21,7 @@ Documentación técnica de los contratos **reales** entre el backend NestJS de S
 | [09-gaps-and-pending-contracts.md](09-gaps-and-pending-contracts.md) | Faltantes, inconsistencias y contratos pendientes                                        |
 | [10-sprint1-endpoints.md](10-sprint1-endpoints.md)                   | Flujo del trabajo, reclamos, pagos, calificaciones, agenda y seguimiento (#82–#116, #120) |
 | [11-worker-recommendations.md](11-worker-recommendations.md)         | Recomendación de trabajadores y sus criterios (#117–#119, #122)                          |
-| [12-negotiation.md](12-negotiation.md)                               | Vigencia de las ofertas y máximo de rondas configurables (#126–#128)                      |
+| [12-negotiation.md](12-negotiation.md)                               | Parámetros de negociación (#126–#128) y contraoferta del adicional (#129)                 |
 
 ## Cómo usar esta documentación
 
@@ -75,7 +75,7 @@ En 02 se indica para cada propiedad cuál de los tres casos aplica.
 
 Esta carpeta es la copia de `backend/docs/frontend-api-contracts` usada por Angular. Donde un documento y el código del backend difieren, manda el código.
 
-Última sincronización: diciembre de 2026, contra `main` del backend con los PR del examen final integrados y los parámetros de negociación (RF-23), cuyos controllers declaran **128 endpoints** (#1–#128).
+Última sincronización: diciembre de 2026, contra `main` del backend con los PR del examen final integrados, los parámetros de negociación (RF-23) y la contraoferta del presupuesto adicional (CU-27 A1), cuyos controllers declaran **129 endpoints** (#1–#129).
 
 **Cambios aplicados solo en esta copia:** los enlaces a archivos del repositorio del backend (`src/…` y `docs/MATRIZ_REQUERIMIENTOS.md`) se dejaron como texto.
 
