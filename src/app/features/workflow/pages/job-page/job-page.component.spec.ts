@@ -1,7 +1,7 @@
 import { apiUrl } from '../../../../core/http/api-url';
 import { ORDER_ID, offer, page, setupOfferPage } from '../../../offers/testing/offers.fixtures';
 import { OrderStatus } from '../../../orders/models/order.model';
-import { assignedOrder, event, timeline, workflow } from '../../testing/workflow.fixtures';
+import { assignedOrder, budget, event, timeline, workflow } from '../../testing/workflow.fixtures';
 import {
   cancellationSummary,
   overview,
@@ -120,16 +120,15 @@ describe('JobPageComponent', () => {
           conformedAt: null,
         },
         additionalBudgets: [
-          {
-            id: 'b1',
-            orderId: ORDER_ID,
+          budget({
             amount: '40.00',
             reason: 'Otra pieza',
             materials: 'Llave',
             status: 'RECHAZADO',
+            respondedBy: 'CLIENTE',
             respondedAt: '2026-11-21T16:00:00.000Z',
             createdAt: '2026-11-21T15:30:00.000Z',
-          },
+          }),
         ],
         noShowReport: {
           id: 'n1',
