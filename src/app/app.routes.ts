@@ -239,6 +239,13 @@ export const routes: Routes = [
           ),
       },
       {
+        path: 'negociacion',
+        loadChildren: () =>
+          import('./features/negotiation/negotiation.routes').then(
+            (m) => m.NEGOTIATION_SETTINGS_ROUTES,
+          ),
+      },
+      {
         path: 'bitacora',
         loadChildren: () => import('./features/audit/audit.routes').then((m) => m.AUDIT_ROUTES),
       },

@@ -1,0 +1,43 @@
+@use 'tokens';
+@use 'mixins';
+@use 'form-controls';
+
+@include form-controls.base;
+@include form-controls.alerts;
+
+.negotiation__form {
+  display: grid;
+  gap: tokens.$space-4;
+}
+
+.negotiation__fields {
+  display: grid;
+  gap: tokens.$space-3;
+
+  @include mixins.respond-up(md) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .field {
+    align-content: start;
+  }
+}
+
+.negotiation__scroll {
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.negotiation__table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+
+  th,
+  td {
+    padding: tokens.$space-2;
+    border-bottom: 1px solid var(--color-border);
+    text-align: left;
+    white-space: nowrap;
+  }
+}

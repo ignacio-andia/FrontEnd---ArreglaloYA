@@ -79,6 +79,13 @@ import { ActionCardComponent } from '../../../../shared/components/action-card/a
               path="/admin/zonas"
             />
           </li>
+          <li>
+            <app-action-card
+              heading="Negociación"
+              description="Defina cuánto dura una oferta y cuántas rondas tiene una negociación."
+              path="/admin/negociacion"
+            />
+          </li>
         </ul>
       </section>
     </section>
