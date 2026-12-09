@@ -15,8 +15,8 @@ export interface AuditChange {
 }
 
 /**
- * Campos que guardan `before` y `after` (catálogos, cuentas, criterios de recomendación y
- * prioridad de reclamos).
+ * Campos que guardan `before` y `after` (catálogos, cuentas, criterios de recomendación,
+ * parámetros de negociación y prioridad de reclamos).
  */
 const FIELD_LABELS: Readonly<Record<string, string>> = {
   name: 'Nombre',
@@ -33,6 +33,8 @@ const FIELD_LABELS: Readonly<Record<string, string>> = {
   reviewsForConfidence: 'Calificaciones neutras',
   completedServicesTarget: 'Servicios para el 100 %',
   availabilityHoursTarget: 'Horas libres para el 100 %',
+  offerValidityHours: 'Vigencia de las ofertas (horas)',
+  maxRounds: 'Máximo de rondas',
   priority: 'Prioridad',
   assignedToId: 'Responsable',
   dueAt: 'Fecha límite',
