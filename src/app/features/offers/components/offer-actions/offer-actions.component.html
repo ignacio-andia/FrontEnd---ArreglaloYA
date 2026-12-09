@@ -49,7 +49,7 @@
             @if (originalAmount(); as original) {
               · Propuesta original: Bs {{ original }}
             }
-            · Solo cambia el monto. Será la ronda {{ offer().round + 1 }} de {{ maxRounds }}.
+            · Solo cambia el monto. Será la ronda {{ offer().round + 1 }} de {{ maxRounds() }}.
           </p>
           @if (amountError(); as error) {
             <p id="offer-counter-error" class="field__error">{{ error }}</p>
@@ -57,9 +57,9 @@
         </div>
         <button type="submit" class="actions__secondary">Revisar contraoferta</button>
       </form>
-    } @else if (myTurn() && offer().round >= maxRounds) {
+    } @else if (myTurn() && offer().round >= maxRounds()) {
       <p class="actions__hint">
-        Se alcanzó el máximo de {{ maxRounds }} rondas: ya no se puede contraofertar.
+        Se alcanzó el máximo de {{ maxRounds() }} rondas: ya no se puede contraofertar.
       </p>
     }
 
@@ -130,7 +130,7 @@
 >
   <p>
     Contraoferta: pasará de Bs {{ offer().amount }} a
-    <strong>Bs {{ counterAmount() }}</strong> (ronda {{ offer().round + 1 }} de {{ maxRounds }}). La
-    vigencia de 24 horas vuelve a empezar.
+    <strong>Bs {{ counterAmount() }}</strong> (ronda {{ offer().round + 1 }} de {{ maxRounds() }}).
+    La vigencia de {{ validity() }} vuelve a empezar.
   </p>
 </app-confirm-dialog>

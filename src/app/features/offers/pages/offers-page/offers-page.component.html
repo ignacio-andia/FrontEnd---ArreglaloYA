@@ -5,10 +5,11 @@
     </h1>
     <p class="offers__intro">
       @if (isClient) {
-        Ofertas de los trabajadores para sus pedidos. Cada oferta vence a las 24 horas de la última
-        propuesta.
+        Ofertas de los trabajadores para sus pedidos. Cada oferta vence si nadie responde dentro de
+        su vigencia, que se cuenta desde la última propuesta.
       } @else {
-        Ofertas que usted envió. Cada oferta vence a las 24 horas de la última propuesta.
+        Ofertas que usted envió. Cada oferta vence si nadie responde dentro de su vigencia, que se
+        cuenta desde la última propuesta.
       }
     </p>
   </header>

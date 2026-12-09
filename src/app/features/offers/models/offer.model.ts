@@ -16,9 +16,6 @@ export function isOfferStatus(value: string): value is OfferStatus {
   return (OFFER_STATUSES as readonly string[]).includes(value);
 }
 
-/** Máximo de rondas: la propuesta y dos contraofertas (regla fija del backend). */
-export const OFFER_MAX_ROUNDS = 3;
-
 /** Quién participa en una negociación (`OfferParty`). */
 export type OfferParty = 'CLIENTE' | 'TRABAJADOR';
 
@@ -46,6 +43,12 @@ export interface Offer {
   closedAt: string | null;
   createdAt: string;
   updatedAt: string;
+  /**
+   * Vigencia en horas y máximo de rondas que guardó la oferta al crearse (RF-23): un cambio
+   * posterior de los parámetros de negociación no la afecta.
+   */
+  validityHours: number;
+  maxRounds: number;
 }
 
 /** Oferta vista por el cliente (`ReceivedOfferView`): sin correo ni teléfono del trabajador. */
@@ -148,6 +151,11 @@ export const OFFER_REASON_LABELS: Readonly<Partial<Record<string, string>>> = {
 };
 
 /** «90» → «1 h 30 min». */
+/** Horas de vigencia en texto: `1 hora`, `24 horas`. */
+export function formatHours(hours: number): string {
+  return hours === 1 ? '1 hora' : `${hours} horas`;
+}
+
 export function formatDuration(minutes: number): string {
   const hours = Math.floor(minutes / 60);
   const rest = minutes % 60;

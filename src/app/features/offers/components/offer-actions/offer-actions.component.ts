@@ -6,7 +6,7 @@ import { ConfirmDialogComponent } from '../../../../shared/components/confirm-di
 import { apiErrorMessages, apiErrorStatus } from '../../../../shared/utils/api-error-message';
 import { trimmedRequired } from '../../../../shared/validators/text.validators';
 import { budgetAmount, normalizeBudgetAmount } from '../../../orders/validators/order.validators';
-import { OFFER_MAX_ROUNDS, OfferDetail, OfferParty } from '../../models/offer.model';
+import { OfferDetail, OfferParty, formatHours } from '../../models/offer.model';
 import { OffersApiService } from '../../services/offers-api.service';
 
 export type OfferAction = 'accept' | 'reject' | 'withdraw' | 'counter';
@@ -49,7 +49,8 @@ export class OfferActionsComponent {
   readonly failed = output<string[]>();
   readonly stale = output();
 
-  protected readonly maxRounds = OFFER_MAX_ROUNDS;
+  protected readonly maxRounds = computed(() => this.offer().maxRounds);
+  protected readonly validity = computed(() => formatHours(this.offer().validityHours));
 
   protected readonly isOpen = computed(() => this.offer().status === 'VIGENTE');
   protected readonly myTurn = computed(() => this.offer().turn === this.viewer());
@@ -59,7 +60,7 @@ export class OfferActionsComponent {
   protected readonly canReject = this.canAccept;
   protected readonly canWithdraw = computed(() => this.isOpen() && this.viewer() === 'TRABAJADOR');
   protected readonly canCounter = computed(
-    () => this.isOpen() && this.myTurn() && this.offer().round < OFFER_MAX_ROUNDS,
+    () => this.isOpen() && this.myTurn() && this.offer().round < this.maxRounds(),
   );
   protected readonly originalAmount = computed(
     () => this.offer().history.find((event) => event.type === 'PROPUESTA')?.amount ?? null,
