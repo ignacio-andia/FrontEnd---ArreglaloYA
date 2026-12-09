@@ -15,6 +15,16 @@
   @include buttons.primary;
 }
 
+.response__counter,
 .response__reject {
   @include buttons.secondary;
+}
+
+.response__hint {
+  margin: tokens.$space-2 0 0;
+  color: var(--color-text-secondary);
+}
+
+.field + .field {
+  margin-top: tokens.$space-3;
 }
