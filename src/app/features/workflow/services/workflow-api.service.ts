@@ -5,6 +5,7 @@ import { apiUrl } from '../../../core/http/api-url';
 import { OwnerOrder } from '../../orders/models/order.model';
 import {
   BudgetResult,
+  CounterBudgetRequest,
   ExecutionResult,
   NoShowResult,
   ProposeBudgetRequest,
@@ -77,7 +78,10 @@ export class WorkflowApiService {
     });
   }
 
-  /** `POST …/additional-budgets/:budgetId/accept`, sin cuerpo: cliente dueño. */
+  /**
+   * `POST …/additional-budgets/:budgetId/accept`, sin cuerpo: la parte con el turno acepta el
+   * monto vigente (el cliente dueño o, tras su contraoferta, el trabajador asignado).
+   */
   acceptBudget(orderId: string, budgetId: string): Observable<BudgetResult> {
     return this.http.post<BudgetResult>(
       apiUrl('orders', orderId, 'additional-budgets', budgetId, 'accept'),
@@ -85,11 +89,30 @@ export class WorkflowApiService {
     );
   }
 
-  /** `POST …/additional-budgets/:budgetId/reject`: cierra el pedido. El motivo es opcional. */
+  /**
+   * `POST …/additional-budgets/:budgetId/reject`: la parte con el turno rechaza y el pedido se
+   * cierra. El motivo es opcional.
+   */
   rejectBudget(orderId: string, budgetId: string, reason: string): Observable<BudgetResult> {
     return this.http.post<BudgetResult>(
       apiUrl('orders', orderId, 'additional-budgets', budgetId, 'reject'),
       reason === '' ? {} : { reason },
+    );
+  }
+
+  /**
+   * `POST …/additional-budgets/:budgetId/counteroffer` (CU-27 A1): la parte con el turno propone
+   * otro monto mientras queden rondas. La nota es opcional.
+   */
+  counterBudget(
+    orderId: string,
+    budgetId: string,
+    request: CounterBudgetRequest,
+  ): Observable<BudgetResult> {
+    const { amount, note } = request;
+    return this.http.post<BudgetResult>(
+      apiUrl('orders', orderId, 'additional-budgets', budgetId, 'counteroffer'),
+      note === undefined || note === '' ? { amount } : { amount, note },
     );
   }
 }
