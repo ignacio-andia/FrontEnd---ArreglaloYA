@@ -175,7 +175,14 @@ export class TrackingPageComponent {
     this.worker.reload();
   }
 
-  protected onBudgetResponded({ budget }: BudgetResult): void {
+  protected onBudgetResponded({ status, budget }: BudgetResult): void {
+    if (status === 'PRESUPUESTO_ADICIONAL_PENDIENTE') {
+      // CU-27 A1: el cliente contraofertó; ahora responde el trabajador.
+      this.succeed(
+        `Contraoferta de Bs ${budget.amount} enviada (ronda ${budget.round} de ${budget.maxRounds}). Falta la respuesta del trabajador.`,
+      );
+      return;
+    }
     const outcome =
       budget.status === 'ACEPTADO'
         ? 'aceptado. El pedido pasó a «En ejecución».'

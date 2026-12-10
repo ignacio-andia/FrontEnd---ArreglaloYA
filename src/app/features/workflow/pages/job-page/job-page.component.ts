@@ -210,6 +210,21 @@ export class JobPageComponent {
     );
   }
 
+  /** CU-27 A1: el trabajador respondió la contraoferta del cliente. */
+  protected onBudgetResponded({ status, budget }: BudgetResult): void {
+    if (status === 'PRESUPUESTO_ADICIONAL_PENDIENTE') {
+      this.succeed(
+        `Contraoferta de Bs ${budget.amount} enviada (ronda ${budget.round} de ${budget.maxRounds}). Falta la respuesta del cliente.`,
+      );
+      return;
+    }
+    this.succeed(
+      budget.status === 'ACEPTADO'
+        ? `Contraoferta del cliente de Bs ${budget.amount} aceptada. El pedido pasó a «En ejecución».`
+        : `Contraoferta del cliente de Bs ${budget.amount} rechazada. El pedido quedó cerrado.`,
+    );
+  }
+
   protected onActionFailed(messages: string[]): void {
     this.notice.set(messages.length === 0 ? null : { failed: true, messages });
   }

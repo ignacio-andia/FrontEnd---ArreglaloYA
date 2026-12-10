@@ -46,3 +46,25 @@
     white-space: pre-line;
   }
 }
+
+.budget__rounds-title {
+  margin: 0 0 tokens.$space-2;
+  font-size: 1rem;
+}
+
+.rounds {
+  display: grid;
+  gap: tokens.$space-2;
+  margin: 0;
+  padding-left: tokens.$space-4;
+
+  p {
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+}
+
+.rounds__note {
+  color: var(--color-text-secondary);
+  white-space: pre-line;
+}

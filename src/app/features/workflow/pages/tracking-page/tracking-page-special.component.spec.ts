@@ -12,7 +12,7 @@ import {
   receipts,
 } from '../../../payments/testing/payments.fixtures';
 import { Workflow } from '../../models/workflow.model';
-import { event, timeline, workflow } from '../../testing/workflow.fixtures';
+import { budget, event, timeline, workflow } from '../../testing/workflow.fixtures';
 import { ignoreReviewRequests } from '../../../reviews/testing/reviews.fixtures';
 
 const SUMMARY = `orders/${ORDER_ID}/cancellation-summary`;
@@ -140,16 +140,12 @@ describe('TrackingPageComponent: special situations', () => {
       await open('PRESUPUESTO_ADICIONAL_PENDIENTE', {
         visit: { orderId: ORDER_ID, performedAt: '2026-11-21T14:00:00Z', visitCost: '20.00' },
         additionalBudgets: [
-          {
-            id: 'b1',
-            orderId: ORDER_ID,
+          budget({
             amount: '10.00',
             reason: 'r',
             materials: 'm',
-            status: 'PENDIENTE',
-            respondedAt: null,
             createdAt: '2026-11-21T15:00:00Z',
-          },
+          }),
         ],
       });
       await view.click('.special__cancel');
@@ -373,16 +369,12 @@ describe('TrackingPageComponent: special situations', () => {
       it('is not removed by another action on the same page', async () => {
         await open('PRESUPUESTO_ADICIONAL_PENDIENTE', {
           additionalBudgets: [
-            {
-              id: 'b1',
-              orderId: ORDER_ID,
+            budget({
               amount: '10.00',
               reason: 'r',
               materials: 'm',
-              status: 'PENDIENTE',
-              respondedAt: null,
               createdAt: '2026-11-21T15:00:00Z',
-            },
+            }),
           ],
         });
         await fail(await cancel(), 500, 'boom');

@@ -23,25 +23,60 @@
             <dt>Propuesto el</dt>
             <dd>{{ budget.createdAt | date: 'dd/MM/yyyy HH:mm' : timezone }}</dd>
           </div>
+          <div>
+            <dt>Ronda</dt>
+            <dd>{{ budget.round }} de {{ budget.maxRounds }}</dd>
+          </div>
           @if (budget.respondedAt) {
             <div>
               <dt>Respondido el</dt>
               <dd>{{ budget.respondedAt | date: 'dd/MM/yyyy HH:mm' : timezone }}</dd>
             </div>
           }
+          @if (budget.respondedBy; as party) {
+            <div>
+              <dt>Respondió</dt>
+              <dd>{{ parties[party] }}</dd>
+            </div>
+          }
         </dl>
+
+        @if (budget.rounds.length > 1) {
+          <div class="budget__rounds">
+            <h3 class="budget__rounds-title" [id]="'budget-rounds-' + budget.id">Negociación</h3>
+            <ol class="rounds" [attr.aria-labelledby]="'budget-rounds-' + budget.id">
+              @for (round of budget.rounds; track round.round) {
+                <li class="rounds__item">
+                  <p>
+                    Ronda {{ round.round }} · {{ parties[round.party] }} ·
+                    <strong>Bs {{ round.amount }}</strong> ·
+                    {{ round.createdAt | date: 'dd/MM/yyyy HH:mm' : timezone }}
+                  </p>
+                  @if (round.note) {
+                    <p class="rounds__note">Nota: {{ round.note }}</p>
+                  }
+                </li>
+              }
+            </ol>
+          </div>
+        }
 
         @if (
           budget.status === 'PENDIENTE' && workflow().status === 'PRESUPUESTO_ADICIONAL_PENDIENTE'
         ) {
-          @if (viewer() === 'CLIENTE') {
+          @if (budget.turn === viewer()) {
             <app-budget-response
               [orderId]="workflow().orderId"
               [budget]="budget"
+              [party]="viewer()"
               (responded)="responded.emit($event)"
               (failed)="failed.emit($event)"
               (stale)="stale.emit()"
             />
+          } @else if (viewer() === 'CLIENTE') {
+            <p class="offers__muted">
+              Falta la respuesta del trabajador a su contraoferta. El trabajo sigue detenido.
+            </p>
           } @else {
             <p class="offers__muted">
               Falta la respuesta del cliente. Mientras tanto no puede proponer otro presupuesto.

@@ -65,6 +65,17 @@ describe('workflow APIs', () => {
     send(url('b1', 'reject'), {});
     api.rejectBudget(ORDER_ID, 'b1', 'Caro').subscribe();
     send(url('b1', 'reject'), { reason: 'Caro' });
+    // CU-27 A1: solo el monto y la nota, si hay.
+    api.counterBudget(ORDER_ID, 'b1', { amount: '35.50', note: '' }).subscribe();
+    send(url('b1', 'counteroffer'), { amount: '35.50' });
+    api
+      .counterBudget(ORDER_ID, 'b1', {
+        amount: '35.50',
+        note: 'Yo compro el repuesto',
+        ...({ reason: 'x' } as object),
+      })
+      .subscribe();
+    send(url('b1', 'counteroffer'), { amount: '35.50', note: 'Yo compro el repuesto' });
   });
 
   it('sends only the reason to cancel the work', () => {

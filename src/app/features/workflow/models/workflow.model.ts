@@ -1,3 +1,4 @@
+import { OfferParty } from '../../offers/models/offer.model';
 import { ORDER_AGREED_STATUSES, OrderStatus } from '../../orders/models/order.model';
 
 /**
@@ -26,6 +27,19 @@ export interface Visit {
   visitCost: string | null;
 }
 
+/** Propuesta o contraoferta de un adicional (`AdditionalBudgetRoundView`, CU-27 A1). */
+export interface AdditionalBudgetRound {
+  round: number;
+  party: OfferParty;
+  amount: string;
+  note: string | null;
+  createdAt: string;
+}
+
+/**
+ * Presupuesto adicional (`AdditionalBudgetView`). El cliente y el trabajador negocian el monto
+ * por turnos (CU-27 A1): `amount` es el monto vigente, el de la última ronda.
+ */
 export interface AdditionalBudget {
   id: string;
   orderId: string;
@@ -33,8 +47,17 @@ export interface AdditionalBudget {
   reason: string;
   materials: string;
   status: AdditionalBudgetStatus;
+  /** Ronda actual (1 = la propuesta del trabajador) y rondas que guardó al proponerse (RF-23). */
+  round: number;
+  maxRounds: number;
+  /** Quién debe responder; solo cuenta mientras el adicional está `PENDIENTE`. */
+  turn: OfferParty;
+  /** Quién aceptó o rechazó; `null` si sigue pendiente o quedó sin efecto. */
+  respondedBy: OfferParty | null;
   respondedAt: string | null;
   createdAt: string;
+  /** La propuesta y las contraofertas, de la primera a la última. */
+  rounds: AdditionalBudgetRound[];
 }
 
 export interface Execution {
@@ -86,9 +109,10 @@ export interface NoShowResult {
   report: NoShowReport;
 }
 
-/** Límites de `CreateAdditionalBudgetDto` y `RejectAdditionalBudgetDto`. */
+/** Límites de `CreateAdditionalBudgetDto`, `RejectAdditionalBudgetDto` y `CounterAdditionalBudgetDto`. */
 export const BUDGET_TEXT_MAX_LENGTH = 1000;
 export const BUDGET_REJECT_REASON_MAX_LENGTH = 400;
+export const BUDGET_COUNTER_NOTE_MAX_LENGTH = 500;
 
 /** Estados en los que el backend admite proponer un adicional. */
 export const BUDGET_ORIGIN_STATUSES: readonly OrderStatus[] = ['VISITA_REALIZADA', 'EN_EJECUCION'];
@@ -100,7 +124,14 @@ export interface ProposeBudgetRequest {
   materials: string;
 }
 
-/** Respuesta de proponer, aceptar o rechazar un adicional. */
+/** Cuerpo de `POST …/additional-budgets/:budgetId/counteroffer` (CU-27 A1). */
+export interface CounterBudgetRequest {
+  amount: string;
+  /** Se omite si está vacía. */
+  note?: string;
+}
+
+/** Respuesta de proponer, contraofertar, aceptar o rechazar un adicional. */
 export interface BudgetResult {
   status: OrderStatus;
   budget: AdditionalBudget;

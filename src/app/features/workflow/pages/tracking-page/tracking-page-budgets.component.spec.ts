@@ -12,24 +12,16 @@ import {
   receipts,
 } from '../../../payments/testing/payments.fixtures';
 import { AdditionalBudget } from '../../models/workflow.model';
-import { event, timeline, workflow } from '../../testing/workflow.fixtures';
+import { budget, event, timeline, workflow } from '../../testing/workflow.fixtures';
 import { ignoreReviewRequests } from '../../../reviews/testing/reviews.fixtures';
 
 const SUMMARY = `orders/${ORDER_ID}/cancellation-summary`;
 const ACCEPTED = received({ status: 'ACEPTADA' });
-const BUDGET: AdditionalBudget = {
-  id: 'b1',
-  orderId: ORDER_ID,
-  amount: '40.50',
-  reason: 'Otra pieza dañada',
-  materials: 'Llave de paso',
-  status: 'PENDIENTE',
-  respondedAt: null,
-  createdAt: '2026-11-21T14:00:00.000Z',
-};
+const BUDGET = budget();
 const answered = (status: 'ACEPTADO' | 'RECHAZADO'): AdditionalBudget => ({
   ...BUDGET,
   status,
+  respondedBy: 'CLIENTE',
   respondedAt: '2026-11-21T16:00:00.000Z',
 });
 
@@ -39,6 +31,23 @@ const PAYMENTS = `orders/${ORDER_ID}/payments`;
 const RECEIPTS = `orders/${ORDER_ID}/receipts`;
 const ACCEPT = apiUrl('orders', ORDER_ID, 'additional-budgets', 'b1', 'accept');
 const REJECT = apiUrl('orders', ORDER_ID, 'additional-budgets', 'b1', 'reject');
+const COUNTER = apiUrl('orders', ORDER_ID, 'additional-budgets', 'b1', 'counteroffer');
+/** CU-27 A1: el cliente contraofertó Bs 35.50 y ahora responde el trabajador. */
+const COUNTERED = budget({
+  amount: '35.50',
+  round: 2,
+  turn: 'TRABAJADOR',
+  rounds: [
+    ...BUDGET.rounds,
+    {
+      round: 2,
+      party: 'CLIENTE',
+      amount: '35.50',
+      note: 'Yo compro la pieza',
+      createdAt: '2026-11-21T15:00:00.000Z',
+    },
+  ],
+});
 
 describe('TrackingPageComponent: additional budgets', () => {
   let view: Awaited<ReturnType<typeof setupOfferPage>>;
@@ -272,6 +281,132 @@ describe('TrackingPageComponent: additional budgets', () => {
 
     expect(notice()?.textContent).toContain('El pedido cambió de estado');
     await reloaded('PRESUPUESTO_ADICIONAL_PENDIENTE', [BUDGET]);
+  });
+
+  describe('counteroffer (CU-27 A1)', () => {
+    const counterButton = () => view.element<HTMLButtonElement>('.response__counter');
+    const amountField = '#budget-counter-amount';
+    const noteField = '#budget-counter-note';
+
+    it('sends the amount and the trimmed note, then waits for the worker', async () => {
+      await open();
+      await view.click('.response__counter');
+      expect(dialog()?.textContent).toContain('ronda 2 de 3');
+      expect(dialog()?.textContent).toContain('después responde el trabajador');
+      await view.type(amountField, '35,50');
+      await view.type(noteField, '  Yo compro la pieza  ');
+      await confirm();
+
+      const request = view.http.expectOne(COUNTER);
+      expect(request.request.body).toEqual({ amount: '35.50', note: 'Yo compro la pieza' });
+      request.flush({ status: 'PRESUPUESTO_ADICIONAL_PENDIENTE', budget: COUNTERED });
+      await view.render();
+      await reloaded('PRESUPUESTO_ADICIONAL_PENDIENTE', [COUNTERED]);
+
+      expect(notice()?.textContent).toContain(
+        'Contraoferta de Bs 35.50 enviada (ronda 2 de 3). Falta la respuesta del trabajador.',
+      );
+      const list = view.element('app-additional-budget-list')!.textContent!;
+      expect(list).toContain('Ronda2 de 3');
+      expect(list).toContain('Ronda 1 · Trabajador · Bs 40.50');
+      expect(list).toContain('Ronda 2 · Cliente · Bs 35.50');
+      expect(list).toContain('Nota: Yo compro la pieza');
+      expect(list).toContain('Falta la respuesta del trabajador a su contraoferta');
+      expect(view.element('app-budget-response')).toBeNull();
+    });
+
+    it('omits an empty note', async () => {
+      await open();
+      await view.click('.response__counter');
+      await view.type(amountField, '30');
+      await confirm();
+
+      const request = view.http.expectOne(COUNTER);
+      expect(request.request.body).toEqual({ amount: '30' });
+      request.flush({ status: 'PRESUPUESTO_ADICIONAL_PENDIENTE', budget: COUNTERED });
+      await view.render();
+      await reloaded('PRESUPUESTO_ADICIONAL_PENDIENTE', [COUNTERED]);
+    });
+
+    it('validates the amount and the note before sending', async () => {
+      await open();
+      await view.click('.response__counter');
+      await confirm();
+      expect(view.element(amountField)?.getAttribute('aria-invalid')).toBe('true');
+      expect(dialog()?.textContent).toContain('Indique el monto que propone');
+      expect(document.activeElement?.id).toBe('budget-counter-amount');
+
+      await view.type(amountField, '0');
+      await confirm();
+      expect(dialog()?.textContent).toContain('Ingrese un monto mayor que 0');
+
+      await view.type(amountField, '35');
+      await view.type(noteField, 'a'.repeat(501));
+      await confirm();
+      expect(view.element(noteField)?.getAttribute('aria-invalid')).toBe('true');
+      expect(document.activeElement?.id).toBe('budget-counter-note');
+      view.http.expectNone(COUNTER);
+      expect(dialog()).not.toBeNull();
+    });
+
+    it('only accepts or rejects at the last round', async () => {
+      const last = budget({
+        amount: '38.00',
+        round: 3,
+        rounds: [
+          ...COUNTERED.rounds,
+          {
+            round: 3,
+            party: 'TRABAJADOR',
+            amount: '38.00',
+            note: null,
+            createdAt: '2026-11-21T15:30:00.000Z',
+          },
+        ],
+      });
+      await open('PRESUPUESTO_ADICIONAL_PENDIENTE', [last]);
+
+      expect(counterButton()).toBeNull();
+      expect(accept()).not.toBeNull();
+      expect(view.content()).toContain('Se alcanzó el máximo de 3 rondas');
+      expect(view.content()).toContain('Ronda 3 · Trabajador · Bs 38.00');
+    });
+
+    it('offers no counteroffer when the budget allows a single round', async () => {
+      await open('PRESUPUESTO_ADICIONAL_PENDIENTE', [budget({ maxRounds: 1 })]);
+
+      expect(counterButton()).toBeNull();
+      expect(view.content()).toContain('Se alcanzó el máximo de 1 ronda:');
+    });
+
+    it('shows who answered an accepted counteroffer', async () => {
+      await open('EN_EJECUCION', [
+        {
+          ...COUNTERED,
+          status: 'ACEPTADO',
+          respondedBy: 'TRABAJADOR',
+          respondedAt: '2026-11-21T16:00:00.000Z',
+        },
+      ]);
+
+      expect(view.content()).toContain('RespondióTrabajador');
+      expect(view.element('app-budget-response')).toBeNull();
+    });
+
+    it('shows a turn conflict and consults again', async () => {
+      await open();
+      await view.click('.response__counter');
+      await view.type(amountField, '35');
+      await confirm();
+      await fail(
+        view.http.expectOne(COUNTER),
+        409,
+        'Ahora le toca responder al trabajador: no puede contraofertar todavía.',
+      );
+
+      expect(notice()?.textContent).toContain('no puede contraofertar todavía');
+      await reloaded('PRESUPUESTO_ADICIONAL_PENDIENTE', [COUNTERED]);
+    });
   });
 
   it('closes the session when the token is no longer valid', async () => {

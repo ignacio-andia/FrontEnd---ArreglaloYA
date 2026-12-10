@@ -10,7 +10,7 @@ import {
   receipts,
 } from '../../../payments/testing/payments.fixtures';
 import { AdditionalBudget } from '../../models/workflow.model';
-import { assignedOrder, event, timeline, workflow } from '../../testing/workflow.fixtures';
+import { assignedOrder, budget, event, timeline, workflow } from '../../testing/workflow.fixtures';
 import { ASSIGNED_JOBS_ROUTES } from '../../workflow.routes';
 import { ignoreReviewRequests } from '../../../reviews/testing/reviews.fixtures';
 
@@ -23,16 +23,7 @@ const CONTACT = {
   reason: 'TELEFONO_NO_REGISTRADO',
 };
 const ELIGIBLE = { eligible: true, message: 'Perfil aprobado.' };
-const BUDGET: AdditionalBudget = {
-  id: 'b1',
-  orderId: ORDER_ID,
-  amount: '40.50',
-  reason: 'Otra pieza dañada',
-  materials: 'Llave de paso',
-  status: 'PENDIENTE',
-  respondedAt: null,
-  createdAt: '2026-11-21T14:00:00.000Z',
-};
+const BUDGET = budget();
 
 const WORKFLOW = `orders/${ORDER_ID}/workflow`;
 const TIMELINE = `orders/${ORDER_ID}/timeline`;
@@ -41,6 +32,23 @@ const RECEIPTS = `orders/${ORDER_ID}/receipts`;
 const WHATSAPP = `offers/me/${ACCEPTED.id}/whatsapp`;
 const ELIGIBILITY = 'worker-profile/me/eligibility';
 const PROPOSE = apiUrl('orders', ORDER_ID, 'additional-budgets');
+const ANSWER = (action: string) => apiUrl('orders', ORDER_ID, 'additional-budgets', 'b1', action);
+/** CU-27 A1: el cliente contraofertó Bs 30.00 y ahora responde el trabajador. */
+const COUNTERED = budget({
+  amount: '30.00',
+  round: 2,
+  turn: 'TRABAJADOR',
+  rounds: [
+    ...BUDGET.rounds,
+    {
+      round: 2,
+      party: 'CLIENTE',
+      amount: '30.00',
+      note: 'Yo compro la pieza',
+      createdAt: '2026-11-21T15:00:00.000Z',
+    },
+  ],
+});
 
 describe('JobPageComponent: additional budgets', () => {
   let view: Awaited<ReturnType<typeof setupOfferPage>>;
@@ -320,6 +328,133 @@ describe('JobPageComponent: additional budgets', () => {
     expect(notice()?.textContent).toContain('El pedido cambió de estado');
     expect(view.content()).not.toContain('en estado TERMINADO');
     await reloaded('EN_EJECUCION');
+  });
+
+  describe('answering the client counteroffer (CU-27 A1)', () => {
+    /** Después de responder solo se vuelve a consultar el flujo (con su historial y pagos). */
+    async function refreshed(status: OrderStatus, budgets: AdditionalBudget[]) {
+      await view.answer(WORKFLOW, workflow(status, { additionalBudgets: budgets }));
+      await view.answer(TIMELINE, timeline([event({ summary: `Historial en ${status}` })]));
+      await view.answer(PAYMENTS, overview({ orderStatus: status, payments: [] }));
+      await view.answer(RECEIPTS, receipts());
+    }
+
+    it('shows the negotiation and the three answers when it is the worker turn', async () => {
+      await open('PRESUPUESTO_ADICIONAL_PENDIENTE', [COUNTERED]);
+
+      const list = view.element('app-additional-budget-list')!.textContent!;
+      expect(list).toContain('Ronda2 de 3');
+      expect(list).toContain('Ronda 2 · Cliente · Bs 30.00');
+      expect(list).toContain('Nota: Yo compro la pieza');
+      expect(view.text('.response__accept')).toContain('Aceptar contraoferta');
+      expect(view.text('.response__reject')).toContain('Rechazar contraoferta');
+      expect(view.element('.response__counter')).not.toBeNull();
+      expect(view.element('app-additional-budget-form')).toBeNull();
+    });
+
+    it('accepts the counteroffer and the work continues', async () => {
+      await open('PRESUPUESTO_ADICIONAL_PENDIENTE', [COUNTERED]);
+      await view.click('.response__accept');
+      expect(view.element('dialog[open]')?.textContent).toContain('contraoferta del cliente');
+      await confirm();
+
+      const request = view.http.expectOne(ANSWER('accept'));
+      expect(request.request.body).toBeNull();
+      const accepted: AdditionalBudget = {
+        ...COUNTERED,
+        status: 'ACEPTADO',
+        respondedBy: 'TRABAJADOR',
+        respondedAt: '2026-11-21T16:00:00.000Z',
+      };
+      request.flush({ status: 'EN_EJECUCION', budget: accepted });
+      await view.render();
+      await refreshed('EN_EJECUCION', [accepted]);
+      await view.answer(ELIGIBILITY, ELIGIBLE);
+
+      expect(notice()?.textContent).toContain(
+        'Contraoferta del cliente de Bs 30.00 aceptada. El pedido pasó a «En ejecución».',
+      );
+      expect(view.content()).toContain('RespondióTrabajador');
+      expect(view.element('app-budget-response')).toBeNull();
+    });
+
+    it('rejects the counteroffer with a reason and the order closes', async () => {
+      await open('PRESUPUESTO_ADICIONAL_PENDIENTE', [COUNTERED]);
+      await view.click('.response__reject');
+      expect(view.element('dialog[open]')?.textContent).toContain('El pedido se cerrará');
+      await view.type('#budget-reject-reason', ' No cubre la pieza ');
+      await confirm();
+
+      const request = view.http.expectOne(ANSWER('reject'));
+      expect(request.request.body).toEqual({ reason: 'No cubre la pieza' });
+      const rejected: AdditionalBudget = {
+        ...COUNTERED,
+        status: 'RECHAZADO',
+        respondedBy: 'TRABAJADOR',
+        respondedAt: '2026-11-21T16:00:00.000Z',
+      };
+      request.flush({ status: 'CERRADO', budget: rejected });
+      await view.render();
+      await refreshed('CERRADO', [rejected]);
+
+      expect(notice()?.textContent).toContain('rechazada. El pedido quedó cerrado.');
+      expect(view.element('app-budget-response')).toBeNull();
+    });
+
+    it('counteroffers again while there are rounds left', async () => {
+      await open('PRESUPUESTO_ADICIONAL_PENDIENTE', [COUNTERED]);
+      await view.click('.response__counter');
+      expect(view.element('dialog[open]')?.textContent).toContain('ronda 3 de 3');
+      expect(view.element('dialog[open]')?.textContent).toContain('después responde el cliente');
+      await view.type('#budget-counter-amount', '35');
+      await confirm();
+
+      const request = view.http.expectOne(ANSWER('counteroffer'));
+      expect(request.request.body).toEqual({ amount: '35' });
+      const again = budget({
+        amount: '35.00',
+        round: 3,
+        rounds: [
+          ...COUNTERED.rounds,
+          {
+            round: 3,
+            party: 'TRABAJADOR',
+            amount: '35.00',
+            note: null,
+            createdAt: '2026-11-21T15:30:00.000Z',
+          },
+        ],
+      });
+      request.flush({ status: 'PRESUPUESTO_ADICIONAL_PENDIENTE', budget: again });
+      await view.render();
+      await refreshed('PRESUPUESTO_ADICIONAL_PENDIENTE', [again]);
+
+      expect(notice()?.textContent).toContain(
+        'Contraoferta de Bs 35.00 enviada (ronda 3 de 3). Falta la respuesta del cliente.',
+      );
+      expect(view.content()).toContain('Falta la respuesta del cliente');
+      expect(view.element('app-budget-response')).toBeNull();
+    });
+
+    it('shows that the profile is not approved and consults again', async () => {
+      await open('PRESUPUESTO_ADICIONAL_PENDIENTE', [COUNTERED]);
+      await view.click('.response__accept');
+      await confirm();
+      await fail(view.http.expectOne(ANSWER('accept')), 403, 'Su perfil no está aprobado');
+
+      expect(notice()?.textContent).toContain('Su perfil no está aprobado');
+      await view.answer(
+        WORKFLOW,
+        workflow('PRESUPUESTO_ADICIONAL_PENDIENTE', {
+          additionalBudgets: [COUNTERED],
+        }),
+      );
+      await view.answer(TIMELINE, timeline());
+      await view.answer('offers/me', page([ACCEPTED]));
+      await view.answer(PAYMENTS, overview({ payments: [] }));
+      await view.answer(RECEIPTS, receipts());
+      await view.answer(WHATSAPP, CONTACT);
+    });
   });
 
   it('closes the session when the token is no longer valid', async () => {

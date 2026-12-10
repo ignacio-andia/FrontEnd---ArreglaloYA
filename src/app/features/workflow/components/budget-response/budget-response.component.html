@@ -5,20 +5,38 @@
     [disabled]="sending() || sent()"
     (click)="ask('accept')"
   >
-    Aceptar presupuesto
+    {{ isClient() ? 'Aceptar presupuesto' : 'Aceptar contraoferta' }}
   </button>
+  @if (canCounter()) {
+    <button
+      type="button"
+      class="response__counter"
+      [disabled]="sending() || sent()"
+      (click)="ask('counter')"
+    >
+      Contraofertar
+    </button>
+  }
   <button
     type="button"
     class="response__reject"
     [disabled]="sending() || sent()"
     (click)="ask('reject')"
   >
-    Rechazar presupuesto
+    {{ isClient() ? 'Rechazar presupuesto' : 'Rechazar contraoferta' }}
   </button>
 </div>
+@if (!canCounter()) {
+  <p class="response__hint">
+    Se alcanzó el máximo de {{ budget().maxRounds }}
+    {{ budget().maxRounds === 1 ? 'ronda' : 'rondas' }}: solo queda aceptar o rechazar.
+  </p>
+}
 
 <app-confirm-dialog
-  heading="¿Aceptar el presupuesto adicional?"
+  [heading]="
+    isClient() ? '¿Aceptar el presupuesto adicional?' : '¿Aceptar la contraoferta del cliente?'
+  "
   confirmLabel="Sí, aceptar"
   dismissLabel="Volver"
   tone="primary"
@@ -35,7 +53,11 @@
 </app-confirm-dialog>
 
 <app-confirm-dialog
-  heading="¿Rechazar el presupuesto y cerrar el pedido?"
+  [heading]="
+    isClient()
+      ? '¿Rechazar el presupuesto y cerrar el pedido?'
+      : '¿Rechazar la contraoferta y cerrar el pedido?'
+  "
   confirmLabel="Sí, rechazar y cerrar"
   dismissLabel="Volver"
   titleId="budget-reject-title"
@@ -46,8 +68,8 @@
 >
   <p>
     Rechazará el adicional de <strong>Bs {{ budget().amount }}</strong
-    >. <strong>El pedido se cerrará</strong>: el trabajo se detiene, no se puede reabrir ni hay una
-    contraoferta, y no se calculará un saldo.
+    >. <strong>El pedido se cerrará</strong>: el trabajo se detiene, no se puede reabrir y no se
+    calculará un saldo.
   </p>
   <div class="field">
     <label class="field__label" for="budget-reject-reason">
@@ -64,6 +86,64 @@
     ></textarea>
     <p id="budget-reject-hint" [class]="reason.invalid ? 'field__error' : 'field__hint'">
       Hasta 400 caracteres.
+    </p>
+  </div>
+</app-confirm-dialog>
+
+<app-confirm-dialog
+  heading="Contraofertar el presupuesto adicional"
+  confirmLabel="Enviar contraoferta"
+  dismissLabel="Volver"
+  tone="primary"
+  titleId="budget-counter-title"
+  [open]="confirming() === 'counter'"
+  [busy]="sending()"
+  (confirmed)="sendCounter()"
+  (cancelled)="confirming.set(null)"
+>
+  <p>
+    Monto vigente: <strong>Bs {{ budget().amount }}</strong
+    >. Su contraoferta será la ronda {{ budget().round + 1 }} de {{ budget().maxRounds }}; después
+    responde {{ otherParty() }}. Solo cambia el monto: el motivo y los materiales siguen siendo los
+    de la propuesta.
+  </p>
+  <div class="field">
+    <label class="field__label" for="budget-counter-amount">Monto que propone (Bs)</label>
+    <input
+      #amountField
+      id="budget-counter-amount"
+      class="field__input"
+      type="text"
+      inputmode="decimal"
+      autocomplete="off"
+      [formControl]="counter.controls.amount"
+      [attr.aria-invalid]="amountError() ? 'true' : null"
+      [attr.aria-describedby]="
+        amountError()
+          ? 'budget-counter-amount-hint budget-counter-amount-error'
+          : 'budget-counter-amount-hint'
+      "
+    />
+    <p id="budget-counter-amount-hint" class="field__hint">Por ejemplo 35,50.</p>
+    @if (amountError(); as error) {
+      <p id="budget-counter-amount-error" class="field__error">{{ error }}</p>
+    }
+  </div>
+  <div class="field">
+    <label class="field__label" for="budget-counter-note">
+      Nota <span class="field__optional">(opcional)</span>
+    </label>
+    <textarea
+      #noteField
+      id="budget-counter-note"
+      class="field__input"
+      rows="3"
+      [formControl]="counter.controls.note"
+      [attr.aria-invalid]="noteInvalid() ? 'true' : null"
+      aria-describedby="budget-counter-note-hint"
+    ></textarea>
+    <p id="budget-counter-note-hint" [class]="noteInvalid() ? 'field__error' : 'field__hint'">
+      Hasta {{ noteMaxLength }} caracteres. La ve {{ otherParty() }}.
     </p>
   </div>
 </app-confirm-dialog>

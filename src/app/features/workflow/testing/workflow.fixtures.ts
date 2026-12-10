@@ -1,7 +1,7 @@
 import { OrderStatus } from '../../orders/models/order.model';
 import { workerOrder } from '../../offers/testing/offers.fixtures';
 import { TimelineEvent, TimelinePage } from '../models/timeline.model';
-import { Workflow } from '../models/workflow.model';
+import { AdditionalBudget, Workflow } from '../models/workflow.model';
 
 /**
  * Datos de prueba del seguimiento, con la forma exacta de los contratos. Solo se importan desde
@@ -18,6 +18,31 @@ export function workflow(
     additionalBudgets: [],
     execution: null,
     noShowReport: null,
+    ...overrides,
+  };
+}
+
+/**
+ * Presupuesto adicional (`AdditionalBudgetView`). Por defecto, la propuesta del trabajador de
+ * Bs 40.50 en la ronda 1 de 3, con el turno del cliente (CU-27 A1).
+ */
+export function budget(overrides: Partial<AdditionalBudget> = {}): AdditionalBudget {
+  const amount = overrides.amount ?? '40.50';
+  const createdAt = overrides.createdAt ?? '2026-11-21T14:00:00.000Z';
+  return {
+    id: 'b1',
+    orderId: workerOrder().id,
+    amount,
+    reason: 'Otra pieza dañada',
+    materials: 'Llave de paso',
+    status: 'PENDIENTE',
+    round: 1,
+    maxRounds: 3,
+    turn: 'CLIENTE',
+    respondedBy: null,
+    respondedAt: null,
+    createdAt,
+    rounds: [{ round: 1, party: 'TRABAJADOR', amount, note: null, createdAt }],
     ...overrides,
   };
 }
