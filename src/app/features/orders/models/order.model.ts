@@ -180,6 +180,11 @@ export interface AdminOrder {
 /** Filtros de `GET /orders/admin`: el backend solo permite filtrar por estado (efectivo). */
 export interface AdminOrdersQuery {
   status?: OrderStatus;
+  /** RF-50: categoría, zona y días de publicación (AAAA-MM-DD, hora de Bolivia). */
+  categoryId?: string;
+  zoneId?: string;
+  from?: string;
+  to?: string;
   page?: number;
   limit?: number;
 }
