@@ -23,6 +23,7 @@ import {
   ClaimResolutionComponent,
 } from '../../components/claim-resolution/claim-resolution.component';
 import { ClaimsApiService } from '../../services/claims-api.service';
+import { ClaimInfoAdminComponent } from '../../components/claim-info-admin/claim-info-admin.component';
 
 const CLAIM_ERROR = 'No se pudo cargar el reclamo.';
 const ORDER_ERROR = 'No se pudo consultar el pedido.';
@@ -47,6 +48,7 @@ const RECEIPTS_ERROR = 'No se pudieron cargar las constancias.';
     OrderStatusBadgeComponent,
     ReceiptsListComponent,
     ServiceHistoryComponent,
+    ClaimInfoAdminComponent,
   ],
   providers: [ServiceWorkStore],
   templateUrl: './admin-claim-page.component.html',

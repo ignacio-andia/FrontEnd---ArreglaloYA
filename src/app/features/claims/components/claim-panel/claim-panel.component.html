@@ -33,5 +33,11 @@
         </p>
       }
     }
+        @if (full() ?? party(); as current) {
+      <app-claim-info-party
+        [orderId]="workflow().orderId"
+        [resolved]="current.status === 'RESUELTO'"
+      />
+    }
   </section>
 }

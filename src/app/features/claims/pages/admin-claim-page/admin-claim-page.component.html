@@ -41,6 +41,8 @@
       />
     }
 
+    <app-claim-info-admin [claim]="current" />
+
     <section class="offers__card" aria-labelledby="claim-order-title">
       <h2 id="claim-order-title" class="offers__subtitle">Pedido y partes</h2>
       @if (order.isLoading() && !order.hasValue()) {
