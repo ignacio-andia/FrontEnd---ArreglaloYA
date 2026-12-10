@@ -1,0 +1,47 @@
+<details class="claim-info" (toggle)="toggled($event)">
+  <summary class="claim-info__summary">Preguntas del equipo sobre el reclamo</summary>
+
+  @if (requests.isLoading() && !requests.hasValue()) {
+    <app-loading-state message="Cargando las preguntas…" />
+  } @else if (errorMessage(); as message) {
+    <app-error-alert [message]="message" (retry)="requests.reload()" />
+  } @else if (requests.hasValue()) {
+    @if (requests.value().length === 0) {
+      <p class="offers__muted">El equipo no te pidió información adicional.</p>
+    } @else {
+      <ol class="claim-info__list">
+        @for (item of requests.value(); track item.id) {
+          <li class="claim-info__item">
+            <p class="claim-info__meta">{{ item.askedAt | date: 'dd/MM/yyyy HH:mm' : timezone }}</p>
+            <p class="claim-info__question">{{ item.question }}</p>
+            @if (item.answer !== null) {
+              <p class="claim-info__answer"><strong>Tu respuesta:</strong> {{ item.answer }}</p>
+            } @else if (resolved()) {
+              <p class="offers__muted">El reclamo ya se resolvió: no se puede responder.</p>
+            } @else {
+              <label class="claim-info__label" [attr.for]="'answer-' + item.id">Tu respuesta</label>
+              <textarea
+                #field
+                class="claim-info__field"
+                [id]="'answer-' + item.id"
+                rows="3"
+                [attr.maxlength]="answerMax"
+              ></textarea>
+              <button
+                type="button"
+                class="claim-info__send"
+                [disabled]="sendingId() !== null"
+                (click)="reply(item.id, field)"
+              >
+                {{ sendingId() === item.id ? 'Enviando…' : 'Responder' }}
+              </button>
+            }
+          </li>
+        }
+      </ol>
+    }
+    @for (message of errors(); track message) {
+      <p class="claim-info__error" role="alert">{{ message }}</p>
+    }
+  }
+</details>
