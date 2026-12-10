@@ -1,0 +1,64 @@
+@use 'tokens';
+@use 'buttons';
+
+.claim-info {
+  display: block;
+  margin-top: tokens.$space-3;
+}
+
+.claim-info__summary {
+  cursor: pointer;
+  color: var(--color-primary-dark);
+  font-weight: tokens.$font-weight-semibold;
+}
+
+.claim-info__list {
+  display: grid;
+  gap: tokens.$space-3;
+  margin: tokens.$space-3 0 0;
+  padding-left: 0;
+  list-style: none;
+}
+
+.claim-info__item {
+  display: grid;
+  gap: tokens.$space-1;
+  padding-left: tokens.$space-3;
+  border-left: 3px solid var(--color-primary);
+}
+
+.claim-info__meta {
+  color: var(--color-text-secondary);
+  font-size: 0.875rem;
+}
+
+.claim-info__question {
+  font-weight: tokens.$font-weight-semibold;
+}
+
+.claim-info__form {
+  display: grid;
+  gap: tokens.$space-2;
+  margin-top: tokens.$space-3;
+}
+
+.claim-info__label {
+  font-weight: tokens.$font-weight-semibold;
+}
+
+.claim-info__field {
+  padding: tokens.$space-2;
+  border: 1px solid var(--color-border);
+  border-radius: tokens.$radius-sm;
+  font: inherit;
+}
+
+.claim-info__send {
+  @include buttons.primary;
+
+  justify-self: start;
+}
+
+.claim-info__error {
+  color: var(--color-danger);
+}
