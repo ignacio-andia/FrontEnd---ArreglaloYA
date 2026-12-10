@@ -3,6 +3,8 @@ import { NOTICE, cancellationSummary, receipts } from '../../payments/testing/pa
 import { cancellation, dataRows, event, timeline } from '../../workflow/testing/workflow.fixtures';
 import { AdminOrder } from '../models/order.model';
 import { ADMIN_ORDERS_ROUTES } from '../orders.routes';
+import { apiUrl } from '../../../core/http/api-url';
+
 
 const order = (overrides: Partial<AdminOrder> = {}): AdminOrder => ({
   id: ORDER_ID,
@@ -30,7 +32,12 @@ describe('administration of orders', () => {
     );
   });
 
-  afterEach(() => {
+   afterEach(() => {
+    // Las categorías y zonas de los filtros se piden al abrir la lista; no son parte de cada prueba.
+    view.http
+      .match((r) => r.url === apiUrl('catalogs', 'categories') || r.url === apiUrl('catalogs', 'zones'))
+      .filter((r) => !r.cancelled)
+      .forEach((r) => r.flush([]));
     view.http.verify();
     sessionStorage.clear();
   });
@@ -55,6 +62,45 @@ describe('administration of orders', () => {
     filtered.flush(page([]));
     await view.render();
     expect(view.content()).toContain('No hay pedidos con ese estado.');
+  });
+
+  it('filters by category, zone and publication dates from the URL (RF-50)', async () => {
+    await view.visit('/admin/pedidos?categoria=c1&zona=z1&desde=2026-12-01&hasta=2026-12-10');
+    const request = await listRequest();
+    const params = request.request.params;
+    expect(params.get('categoryId')).toBe('c1');
+    expect(params.get('zoneId')).toBe('z1');
+    expect(params.get('from')).toBe('2026-12-01');
+    expect(params.get('to')).toBe('2026-12-10');
+    request.flush(page([]));
+    await view.render();
+    expect(view.content()).toContain('No hay pedidos con esos filtros.');
+
+    await view.click('.admin-orders__clear');
+    const all = await listRequest();
+    expect(all.request.params.toString()).toBe('page=1&limit=20');
+    all.flush(page([order()]));
+    await view.render();
+  });
+
+  it('offers the active categories and zones and applies the chosen one (RF-50)', async () => {
+    await view.visit('/admin/pedidos');
+    (await listRequest()).flush(page([order()]));
+    await view.answer('catalogs/categories', [{ id: 'c1', name: 'Electricidad' }]);
+    await view.answer('catalogs/zones', [{ id: 'z1', name: 'Zona Sur' }]);
+
+    await view.type('#admin-orders-category', 'c1');
+    const byCategory = await listRequest();
+    expect(byCategory.request.params.get('categoryId')).toBe('c1');
+    byCategory.flush(page([]));
+    await view.render();
+
+    await view.type('#admin-orders-from', '2026-12-01');
+    const byDate = await listRequest();
+    expect(byDate.request.params.get('categoryId')).toBe('c1');
+    expect(byDate.request.params.get('from')).toBe('2026-12-01');
+    byDate.flush(page([]));
+    await view.render();
   });
 
   it('shows and retries a list error', async () => {
