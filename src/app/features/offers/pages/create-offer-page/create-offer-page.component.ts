@@ -23,8 +23,9 @@ import {
 import { trimmedRequired } from '../../../../shared/validators/text.validators';
 import { OrdersApiService } from '../../../orders/services/orders-api.service';
 import { budgetAmount, normalizeBudgetAmount } from '../../../orders/validators/order.validators';
+import { NegotiationSettingsApiService } from '../../../negotiation/services/negotiation-settings-api.service';
 import { WorkerProfileApiService } from '../../../worker-profile/services/worker-profile-api.service';
-import { CreateOfferRequest, formatDuration } from '../../models/offer.model';
+import { CreateOfferRequest, formatDuration, formatHours } from '../../models/offer.model';
 import { OffersApiService } from '../../services/offers-api.service';
 import {
   durationMinutes,
@@ -75,6 +76,7 @@ export class CreateOfferPageComponent {
   private readonly offersApi = inject(OffersApiService);
   private readonly ordersApi = inject(OrdersApiService);
   private readonly workerProfileApi = inject(WorkerProfileApiService);
+  private readonly negotiationApi = inject(NegotiationSettingsApiService);
   private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
   private readonly injector = inject(Injector);
@@ -92,6 +94,22 @@ export class CreateOfferPageComponent {
   });
   protected readonly eligibility = rxResource({
     stream: () => this.workerProfileApi.getEligibility(),
+  });
+  /** Vigencia y rondas vigentes (#126), para explicarlas antes de enviar. */
+  private readonly rules = rxResource({
+    params: () => (this.order.hasValue() ? true : undefined),
+    stream: () => this.negotiationApi.getRules(),
+  });
+  protected readonly rulesText = computed(() => {
+    if (!this.rules.hasValue()) {
+      return 'La oferta vence si el cliente no responde dentro de la vigencia que fija la plataforma.';
+    }
+    const { offerValidityHours, maxRounds } = this.rules.value();
+    const rounds =
+      maxRounds === 1
+        ? 'no admite contraofertas'
+        : `admite hasta ${maxRounds} rondas, contando su propuesta`;
+    return `La oferta vence a las ${formatHours(offerValidityHours)} de la última propuesta y la negociación ${rounds}.`;
   });
   protected readonly blocked = computed(
     () => this.eligibility.hasValue() && !this.eligibility.value().canTakeNewWork,

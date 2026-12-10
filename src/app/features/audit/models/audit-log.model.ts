@@ -36,6 +36,7 @@ export const AUDIT_ENTITY_TYPES = [
   'CALIFICACION',
   'USUARIO',
   'CONFIGURACION_RECOMENDACION',
+  'CONFIGURACION_NEGOCIACION',
 ] as const;
 export type AuditEntityType = (typeof AUDIT_ENTITY_TYPES)[number];
 
@@ -48,6 +49,7 @@ export const AUDIT_ENTITY_LABELS: Readonly<Record<AuditEntityType, string>> = {
   CALIFICACION: 'Calificación',
   USUARIO: 'Cuenta',
   CONFIGURACION_RECOMENDACION: 'Criterios de recomendación',
+  CONFIGURACION_NEGOCIACION: 'Parámetros de negociación',
 };
 
 /** Entrada de `GET /audit-logs` (`AuditLog`). La forma de `details` depende de la acción. */

@@ -28,7 +28,6 @@ import { OfferStatusBadgeComponent } from '../../components/offer-status-badge/o
 import { WhatsappContactComponent } from '../../components/whatsapp-contact/whatsapp-contact.component';
 import {
   OFFER_CLOSED_DESCRIPTIONS,
-  OFFER_MAX_ROUNDS,
   OfferDetail,
   OfferParty,
   ReceivedOffer,
@@ -72,7 +71,6 @@ export class OfferDetailPageComponent {
   protected readonly party = this.route.snapshot.data['party'] as OfferParty;
   protected readonly isClient = this.party === 'CLIENTE';
   protected readonly timezone = DISPLAY_TIMEZONE;
-  protected readonly maxRounds = OFFER_MAX_ROUNDS;
   protected readonly duration = formatDuration;
   protected readonly listPath = this.isClient ? '/cliente/ofertas' : '/trabajador/ofertas';
 

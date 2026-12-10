@@ -23,7 +23,10 @@ const FIELD_LABELS: Readonly<Record<string, string>> = {
   description: 'Descripción',
 };
 
-/** Campos numéricos de los criterios de recomendación (`before`/`after`). */
+/**
+ * Campos numéricos de los criterios de recomendación y de los parámetros de negociación
+ * (`before`/`after`).
+ */
 const SETTINGS_LABELS: Readonly<Record<string, string>> = {
   reputationWeight: 'Peso de la reputación (%)',
   completedServicesWeight: 'Peso de los servicios completados (%)',
@@ -31,6 +34,8 @@ const SETTINGS_LABELS: Readonly<Record<string, string>> = {
   reviewsForConfidence: 'Calificaciones neutras',
   completedServicesTarget: 'Servicios para el 100 %',
   availabilityHoursTarget: 'Horas libres para el 100 %',
+  offerValidityHours: 'Vigencia de las ofertas (horas)',
+  maxRounds: 'Máximo de rondas',
 };
 
 const CAUSE_LABELS: Readonly<Record<string, string>> = {
@@ -78,7 +83,7 @@ export function describeAuditDetails(
     );
   }
   const after = record(details['after']);
-  // Solo los campos que cambiaron; los criterios de recomendación, en el orden del formulario.
+  // Solo los campos que cambiaron; los criterios y los parámetros, en el orden del formulario.
   const settingsOrder = Object.keys(SETTINGS_LABELS);
   const changes = Object.entries(after)
     .filter(([key, value]) => shown(before[key]) !== shown(value))

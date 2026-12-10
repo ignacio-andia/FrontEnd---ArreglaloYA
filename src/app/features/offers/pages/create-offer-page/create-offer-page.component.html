@@ -65,8 +65,8 @@
           </div>
         </dl>
         <p class="offers__muted">
-          La oferta vence a las 24 horas. Si la retira o el cliente la rechaza, no podrá volver a
-          ofertar en este pedido.
+          {{ rulesText() }} Si la retira o el cliente la rechaza, no podrá volver a ofertar en este
+          pedido.
         </p>
         <div class="offers__actions">
           <button type="button" class="offers__primary" [disabled]="sending()" (click)="send()">
