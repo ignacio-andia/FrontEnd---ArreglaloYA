@@ -12,6 +12,24 @@
         <option [value]="status">{{ labels[status] }}</option>
       }
     </select>
+    <label for="admin-orders-category">Categoría</label>
+    <select id="admin-orders-category" [formControl]="categoryFilter">
+      <option value="">Todas</option>
+      @for (item of categoryOptions(); track item.id) {
+        <option [value]="item.id">{{ item.name }}</option>
+      }
+    </select>
+    <label for="admin-orders-zone">Zona</label>
+    <select id="admin-orders-zone" [formControl]="zoneFilter">
+      <option value="">Todas</option>
+      @for (item of zoneOptions(); track item.id) {
+        <option [value]="item.id">{{ item.name }}</option>
+      }
+    </select>
+    <label for="admin-orders-from">Publicado desde</label>
+    <input id="admin-orders-from" type="date" [formControl]="fromFilter" />
+    <label for="admin-orders-to">hasta</label>
+    <input id="admin-orders-to" type="date" [formControl]="toFilter" />
     <button
       type="button"
       class="offers__secondary"
@@ -20,6 +38,11 @@
     >
       Actualizar
     </button>
+    @if (filtered()) {
+      <button type="button" class="offers__secondary admin-orders__clear" (click)="clearFilters()">
+        Quitar filtros
+      </button>
+    }
   </div>
 
   @if (orders.isLoading() && !orders.hasValue()) {
@@ -34,9 +57,7 @@
         </button>
       </app-empty-state>
     } @else {
-      <app-empty-state
-        [heading]="status() ? 'No hay pedidos con ese estado.' : 'Todavía no hay pedidos.'"
-      />
+           <app-empty-state [heading]="emptyHeading()" />
     }
   } @else {
     <ul class="offers__list">
