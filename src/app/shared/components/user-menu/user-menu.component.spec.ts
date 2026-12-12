@@ -1,9 +1,10 @@
 import { provideHttpClient } from '@angular/common/http';
-import { provideHttpClientTesting } from '@angular/common/http/testing';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
 import { User } from '../../../core/auth/auth.models';
 import { SessionStore } from '../../../core/auth/session.store';
+import { apiUrl } from '../../../core/http/api-url';
 import { RoleName } from '../../../core/models/role.model';
 import { UserMenuComponent } from './user-menu.component';
 
@@ -109,7 +110,7 @@ describe('UserMenuComponent', () => {
     ]);
   });
 
-  it('logs out locally and navigates to the public home', () => {
+  it('closes the session, tells the backend (RF-01) and navigates to the public home', () => {
     const { fixture, element } = render(['CLIENTE']);
     const navigate = vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
     trigger(element).click();
@@ -120,5 +121,8 @@ describe('UserMenuComponent', () => {
     expect(session.token()).toBeNull();
     expect(session.user()).toBeNull();
     expect(navigate).toHaveBeenCalledWith('/');
+    const request = TestBed.inject(HttpTestingController).expectOne(apiUrl('auth', 'logout'));
+    expect(request.request.headers.get('Authorization')).toBe('Bearer jwt-token');
+    request.flush(null, { status: 204, statusText: 'No Content' });
   });
 });
