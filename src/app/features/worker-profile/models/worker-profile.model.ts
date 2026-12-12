@@ -64,9 +64,19 @@ export interface WorkerProfile {
   specialties: CatalogRef[];
   schedules: Schedule[];
   pendingRequirements: PendingRequirement[];
+  /** RF-11: fecha de la foto vigente; `null` si no tiene foto. */
+  photoUpdatedAt: string | null;
   canEdit: boolean;
   canSubmit: boolean;
 }
+
+/** Respuesta de `PUT /worker-profile/me/photo`. */
+export interface WorkerPhotoResponse {
+  photoUpdatedAt: string;
+}
+
+/** Formatos de la foto de perfil que acepta el backend (los detecta por el contenido). */
+export const WORKER_PHOTO_TYPES: readonly string[] = ['image/jpeg', 'image/png', 'image/webp'];
 
 /**
  * Horario de atención que se envía (`ScheduleItemDto`). Horas `HH:mm` en 24 horas; el backend

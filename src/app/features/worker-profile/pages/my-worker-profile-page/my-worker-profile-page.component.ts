@@ -20,6 +20,7 @@ import { SchedulesFormComponent } from '../../components/schedules-form/schedule
 import { SpecialtiesFormComponent } from '../../components/specialties-form/specialties-form.component';
 import { SubmitReviewComponent } from '../../components/submit-review/submit-review.component';
 import { WorkerDocumentsPanelComponent } from '../../components/worker-documents-panel/worker-documents-panel.component';
+import { WorkerPhotoPanelComponent } from '../../components/worker-photo-panel/worker-photo-panel.component';
 import { WorkerProfileSummaryComponent } from '../../components/worker-profile-summary/worker-profile-summary.component';
 import { WORKER_PROFILE_STATUS_LABELS } from '../../models/worker-profile-status.model';
 import { WorkerProfile } from '../../models/worker-profile.model';
@@ -46,6 +47,7 @@ const CATALOG_ERROR = 'No se pudieron cargar las zonas o las especialidades.';
     SpecialtiesFormComponent,
     SubmitReviewComponent,
     WorkerDocumentsPanelComponent,
+    WorkerPhotoPanelComponent,
     WorkerProfileSummaryComponent,
     WorkerZonePanelComponent,
   ],
@@ -137,6 +139,11 @@ export class MyWorkerProfilePageComponent {
   /** Una solicitud de cambio de zona pendiente impide tomar trabajos nuevos: cambia la elegibilidad. */
   protected onZoneRequestChanged(): void {
     this.eligibility.reload();
+  }
+
+  /** RF-11: la foto cambió; solo se actualiza su fecha (el resto del perfil no cambia). */
+  protected onPhotoChanged(photoUpdatedAt: string | null): void {
+    this.profile.update((current) => current && { ...current, photoUpdatedAt });
   }
 
   /** Una sección guardó cambios: se muestra la versión que devolvió el backend. */

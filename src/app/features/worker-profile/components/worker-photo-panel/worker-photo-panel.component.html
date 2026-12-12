@@ -1,0 +1,56 @@
+<section class="section" aria-labelledby="photo-title">
+  <h2 id="photo-title" class="section__title">Foto de perfil</h2>
+  <p class="section__intro">
+    Aparece en su perfil público. Se guarda recortada en un cuadrado y sin los datos ocultos de la
+    foto original (por ejemplo, la ubicación). Puede cambiarla en cualquier momento.
+  </p>
+
+  <div class="photo">
+    @if (photoUrl(); as url) {
+      <img class="photo__image" [src]="url" alt="Su foto de perfil" width="120" height="120" />
+    } @else if (photo.isLoading()) {
+      <p class="photo__empty" role="status">Cargando su foto…</p>
+    } @else if (loadError(); as message) {
+      <p class="photo__empty">{{ message }}</p>
+    } @else {
+      <p class="photo__empty">Todavía no tiene foto.</p>
+    }
+
+    <div class="photo__controls">
+      <label class="field__label" for="photo-file">
+        {{ photoUpdatedAt() ? 'Elegir otra foto' : 'Elegir una foto' }}
+      </label>
+      <input
+        #picker
+        id="photo-file"
+        class="photo__input"
+        type="file"
+        [accept]="accept"
+        [disabled]="busy()"
+        aria-describedby="photo-hint"
+        (change)="choose($event)"
+      />
+      <p id="photo-hint" class="field__hint">JPG, PNG o WebP de hasta {{ maxBytes | fileSize }}.</p>
+      <div class="section__actions">
+        <button
+          type="button"
+          class="form-submit"
+          [disabled]="selected() === null || busy()"
+          (click)="upload(picker)"
+        >
+          {{ busy() ? 'Guardando…' : 'Guardar foto' }}
+        </button>
+        @if (photoUpdatedAt()) {
+          <button type="button" class="section__secondary" [disabled]="busy()" (click)="remove()">
+            Quitar foto
+          </button>
+        }
+      </div>
+    </div>
+  </div>
+
+  @if (problem(); as message) {
+    <p class="form-alert" role="alert">{{ message }}</p>
+  }
+  <p class="section__status" role="status">{{ status() }}</p>
+</section>

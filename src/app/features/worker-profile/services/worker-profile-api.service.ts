@@ -7,6 +7,7 @@ import {
   ScheduleItemRequest,
   UpdateWorkerProfileRequest,
   WorkerEligibility,
+  WorkerPhotoResponse,
   WorkerProfile,
   WorkerStatus,
 } from '../models/worker-profile.model';
@@ -93,6 +94,26 @@ export class WorkerProfileApiService {
   /** `GET /worker-profile/me/eligibility` (rol TRABAJADOR). Nunca responde 404. */
   getEligibility(): Observable<WorkerEligibility> {
     return this.http.get<WorkerEligibility>(apiUrl('worker-profile', 'me', 'eligibility'));
+  }
+
+  /** RF-11: `GET /worker-profile/me/photo` como Blob (con el token). 404 sin foto. */
+  getOwnPhoto(): Observable<Blob> {
+    return this.http.get(apiUrl('worker-profile', 'me', 'photo'), { responseType: 'blob' });
+  }
+
+  /**
+   * RF-11: `PUT /worker-profile/me/photo` con el campo `file`. El backend guarda un cuadrado
+   * WebP sin metadatos y borra la anterior. 400 formato o archivo dañado; 413 tamaño.
+   */
+  uploadPhoto(file: File): Observable<WorkerPhotoResponse> {
+    const form = new FormData();
+    form.append('file', file, file.name);
+    return this.http.put<WorkerPhotoResponse>(apiUrl('worker-profile', 'me', 'photo'), form);
+  }
+
+  /** RF-11: `DELETE /worker-profile/me/photo` (204). */
+  removePhoto(): Observable<void> {
+    return this.http.delete<void>(apiUrl('worker-profile', 'me', 'photo'));
   }
 }
 
