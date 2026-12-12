@@ -18,6 +18,7 @@ import {
 import { ServiceWorkStore } from '../../../workflow/services/service-work.store';
 import { ClaimAssignmentComponent } from '../../components/claim-assignment/claim-assignment.component';
 import { ClaimDetailComponent } from '../../components/claim-detail/claim-detail.component';
+import { ClaimHistoryComponent } from '../../components/claim-history/claim-history.component';
 import {
   ClaimChange,
   ClaimResolutionComponent,
@@ -40,6 +41,7 @@ const RECEIPTS_ERROR = 'No se pudieron cargar las constancias.';
     ActionNoticeComponent,
     ClaimAssignmentComponent,
     ClaimDetailComponent,
+    ClaimHistoryComponent,
     ClaimResolutionComponent,
     EmptyStateComponent,
     ErrorAlertComponent,

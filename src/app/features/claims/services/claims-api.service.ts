@@ -6,6 +6,7 @@ import { ImageVariant } from '../../../shared/components/private-image/private-i
 import { PaginatedResponse } from '../../../core/models/pagination.model';
 import {
   Claim,
+  ClaimHistoryEntry,
   ClaimAssignee,
   ClaimParty,
   ClaimSummary,
@@ -74,6 +75,11 @@ export class ClaimsApiService {
   /** `GET /admin/claims/:claimId`: solo administradores. */
   get(claimId: string): Observable<Claim> {
     return this.http.get<Claim>(apiUrl('admin', 'claims', claimId));
+  }
+
+  /** `GET /admin/claims/:claimId/history` (RN-7): historial, del más antiguo al más reciente. */
+  history(claimId: string): Observable<ClaimHistoryEntry[]> {
+    return this.http.get<ClaimHistoryEntry[]>(apiUrl('admin', 'claims', claimId, 'history'));
   }
 
   /** `POST /admin/claims/:claimId/review`, sin cuerpo: `ABIERTO` → `EN_REVISION`. */
