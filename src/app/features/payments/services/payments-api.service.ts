@@ -39,16 +39,32 @@ export class PaymentsApiService {
 
   /**
    * `POST /orders/:orderId/payments/:concept/declarations` (201). La parte sale de la sesión,
-   * nunca del cuerpo.
+   * nunca del cuerpo. Con comprobante (RF-41) va en `multipart/form-data`, campo `reference`.
    */
   declare(
     orderId: string,
     concept: PaymentConcept,
     request: DeclarePaymentRequest,
   ): Observable<DeclarationResult> {
-    return this.http.post<DeclarationResult>(
-      apiUrl('orders', orderId, 'payments', concept, 'declarations'),
-      { amount: request.amount, method: request.method },
+    const url = apiUrl('orders', orderId, 'payments', concept, 'declarations');
+    if (request.reference) {
+      const form = new FormData();
+      form.append('amount', request.amount);
+      form.append('method', request.method);
+      form.append('reference', request.reference, request.reference.name);
+      return this.http.post<DeclarationResult>(url, form);
+    }
+    return this.http.post<DeclarationResult>(url, {
+      amount: request.amount,
+      method: request.method,
+    });
+  }
+
+  /** `GET /orders/:orderId/payments/declarations/:declarationId/reference` (#135): WebP. */
+  getReference(orderId: string, declarationId: string): Observable<Blob> {
+    return this.http.get(
+      apiUrl('orders', orderId, 'payments', 'declarations', declarationId, 'reference'),
+      { responseType: 'blob' },
     );
   }
 }

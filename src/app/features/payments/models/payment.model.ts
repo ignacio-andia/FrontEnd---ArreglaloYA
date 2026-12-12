@@ -18,6 +18,8 @@ export interface PaymentDeclaration {
   userId: string;
   method: PaymentMethod;
   amount: string;
+  /** RF-41: tiene un comprobante adjunto, que es solo una referencia. */
+  hasReference: boolean;
   createdAt: string;
 }
 
@@ -73,6 +75,8 @@ export interface Receipts {
 export interface DeclarePaymentRequest {
   amount: string;
   method: PaymentMethod;
+  /** RF-41: comprobante opcional (JPG, PNG o WebP); se envía en `multipart/form-data`. */
+  reference?: File | null;
 }
 
 export interface DeclarationResult {

@@ -28,3 +28,19 @@
 .declare__button {
   @include buttons.primary;
 }
+
+.field__file {
+  max-width: 100%;
+}
+
+.declare__file {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: tokens.$space-2;
+  font-size: 0.9375rem;
+}
+
+.declare__link {
+  @include buttons.secondary;
+}
