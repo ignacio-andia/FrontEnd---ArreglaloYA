@@ -18,6 +18,7 @@ export function workflow(
     additionalBudgets: [],
     execution: null,
     noShowReport: null,
+    noShowReportableFrom: '2026-11-20T10:30:00.000Z',
     ...overrides,
   };
 }

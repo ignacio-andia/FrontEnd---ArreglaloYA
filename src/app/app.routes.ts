@@ -197,6 +197,11 @@ export const routes: Routes = [
         loadChildren: () =>
           import('./features/claims/claims.routes').then((m) => m.ADMIN_CLAIMS_ROUTES),
       },
+            {
+        path: 'inasistencias',
+        loadChildren: () =>
+          import('./features/no-shows/no-shows.routes').then((m) => m.ADMIN_NO_SHOWS_ROUTES),
+      },
       {
         path: 'trabajadores',
         loadChildren: () =>

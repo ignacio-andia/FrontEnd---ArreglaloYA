@@ -1,0 +1,32 @@
+<form class="measure" [formGroup]="form" (ngSubmit)="save()" novalidate>
+  <div class="measure__field">
+    <label class="measure__label" [attr.for]="'measure-' + report().id">Medida</label>
+    <select class="measure__type" [id]="'measure-' + report().id" formControlName="measure">
+      @for (option of measures; track option) {
+        <option [value]="option">{{ labels[option] }}</option>
+      }
+    </select>
+  </div>
+  <div class="measure__field">
+    <label class="measure__label" [attr.for]="'note-' + report().id">Nota (obligatoria)</label>
+    <textarea
+      class="measure__note"
+      [id]="'note-' + report().id"
+      rows="2"
+      formControlName="note"
+      [attr.maxlength]="noteMax"
+    ></textarea>
+  </div>
+  @if (selected() === 'SUSPENSION') {
+    <p class="measure__warning">
+      Suspende el perfil del trabajador: deja de recibir pedidos hasta que un administrador lo
+      reactive.
+    </p>
+  }
+  @for (message of errors(); track message) {
+    <p class="measure__error" role="alert">{{ message }}</p>
+  }
+  <button type="submit" class="measure__send" [disabled]="sending()">
+    {{ sending() ? 'Registrando…' : 'Registrar medida' }}
+  </button>
+</form>

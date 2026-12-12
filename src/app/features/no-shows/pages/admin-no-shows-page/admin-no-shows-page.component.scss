@@ -1,0 +1,35 @@
+@use 'tokens';
+
+.no-show {
+  display: grid;
+  gap: tokens.$space-1;
+  padding: tokens.$space-4;
+  border: 1px solid var(--color-border);
+  border-radius: tokens.$radius-lg;
+  background-color: var(--color-surface);
+}
+
+.no-show__head,
+.no-shows__history {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: tokens.$space-2;
+}
+
+.no-show__history {
+  border: 0;
+  background: none;
+  color: var(--color-primary-dark);
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.no-show__description {
+  font-style: italic;
+}
+
+.no-show__measure[data-measure='SUSPENSION'] strong {
+  color: var(--color-danger);
+}
