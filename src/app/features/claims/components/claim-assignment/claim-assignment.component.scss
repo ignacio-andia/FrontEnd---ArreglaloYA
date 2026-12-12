@@ -90,3 +90,9 @@
 .assignment__send {
   @include buttons.primary;
 }
+
+.assignment__take {
+  @include buttons.secondary;
+
+  justify-self: start;
+}

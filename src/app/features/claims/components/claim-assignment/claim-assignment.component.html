@@ -36,6 +36,13 @@
     </div>
   </dl>
 
+  
+  @if (canTakeIt()) {
+    <button type="button" class="assignment__take" [disabled]="sending()" (click)="assignToMe()">
+      Asignármelo
+    </button>
+  }
+
   @if (claim().status !== 'RESUELTO') {
     <form class="assignment__form" [formGroup]="form" (ngSubmit)="save()" novalidate>
       <div class="field">

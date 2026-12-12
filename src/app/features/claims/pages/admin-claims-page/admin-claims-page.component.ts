@@ -1,4 +1,5 @@
 import { DatePipe } from '@angular/common';
+import { SessionStore } from '../../../../core/auth/session.store';
 import { Component, DestroyRef, computed, effect, inject } from '@angular/core';
 import { rxResource, takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
@@ -53,6 +54,10 @@ export class AdminClaimsPageComponent {
   private readonly claimsApi = inject(ClaimsApiService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
+  private readonly session = inject(SessionStore);
+
+/** Id del administrador con sesión, para "Mis reclamos". */
+protected readonly myId = computed(() => this.session.user()?.id ?? null);
 
   protected readonly statuses = CLAIM_STATUSES;
   protected readonly labels = CLAIM_STATUS_LABELS;
@@ -180,6 +185,16 @@ protected readonly summary = rxResource({
     this.navigate({ estado: null, prioridad: null, situacion: null, responsable: null, pagina: null });
   }
 
+  /** "Mis reclamos": los pendientes a cargo del administrador con sesión. Reemplaza los filtros. */
+protected showMine(myId: string): void {
+  this.navigate({
+    responsable: myId,
+    situacion: 'PENDIENTE',
+    estado: null,
+    prioridad: null,
+    pagina: null,
+  });
+}
   private navigate(queryParams: Params): void {
     void this.router.navigate([], {
       relativeTo: this.route,
