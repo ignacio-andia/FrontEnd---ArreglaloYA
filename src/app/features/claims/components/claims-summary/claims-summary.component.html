@@ -1,0 +1,43 @@
+@let data = summary();
+<nav class="claims-summary" aria-label="Resumen de reclamos pendientes">
+  <a
+    class="claims-summary__card"
+    routerLink="/admin/reclamos"
+    [queryParams]="{ situacion: 'PENDIENTE' }"
+  >
+    <span class="claims-summary__value">{{ data.pending }}</span>
+    <span class="claims-summary__label">Pendientes</span>
+  </a>
+  <a
+    class="claims-summary__card"
+    [class.claims-summary__card--alert]="data.overdue > 0"
+    routerLink="/admin/reclamos"
+    [queryParams]="{ situacion: 'VENCIDO' }"
+  >
+    <span class="claims-summary__value">{{ data.overdue }}</span>
+    <span class="claims-summary__label">Vencidos</span>
+  </a>
+  <a
+    class="claims-summary__card"
+    [class.claims-summary__card--alert]="data.byPriority.URGENTE > 0"
+    routerLink="/admin/reclamos"
+    [queryParams]="{ prioridad: 'URGENTE', situacion: 'PENDIENTE' }"
+  >
+    <span class="claims-summary__value">{{ data.byPriority.URGENTE }}</span>
+    <span class="claims-summary__label">Urgentes</span>
+  </a>
+  <a
+    class="claims-summary__card"
+    routerLink="/admin/reclamos"
+    [queryParams]="{ responsable: 'none', situacion: 'PENDIENTE' }"
+  >
+    <span class="claims-summary__value">{{ data.unassigned }}</span>
+    <span class="claims-summary__label">Sin responsable</span>
+  </a>
+</nav>
+<p class="claims-summary__breakdown">
+  Pendientes por prioridad:
+  @for (priority of priorities; track priority) {
+    <span>{{ priorityLabels[priority] }}: {{ data.byPriority[priority] }}</span>
+  }
+</p>

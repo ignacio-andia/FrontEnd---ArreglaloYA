@@ -24,6 +24,7 @@ import {
   isClaimStatus,
 } from '../../models/claim.model';
 import { ClaimsApiService } from '../../services/claims-api.service';
+import { ClaimsSummaryComponent } from '../../components/claims-summary/claims-summary.component';
 
 export const CLAIMS_PAGE_SIZE = 20;
 const LIST_ERROR = 'No se pudieron cargar los reclamos.';
@@ -43,6 +44,7 @@ const LIST_ERROR = 'No se pudieron cargar los reclamos.';
     ErrorAlertComponent,
     LoadingStateComponent,
     PaginatorComponent,
+    ClaimsSummaryComponent,
   ],
   templateUrl: './admin-claims-page.component.html',
   styleUrls: ['../../../offers/offer-pages.scss', './admin-claims-page.component.scss'],
@@ -88,6 +90,11 @@ export class AdminClaimsPageComponent {
       this.situation() !== null ||
       this.assignee() !== null,
   );
+
+/** RF-51: contadores del panel. Se recargan con el botón "Actualizar". */
+protected readonly summary = rxResource({
+  stream: () => this.claimsApi.summary(),
+});
 
   protected readonly assignees = rxResource({
     stream: () => this.claimsApi.listAssignees(),
@@ -153,6 +160,12 @@ export class AdminClaimsPageComponent {
     this.assigneeFilter.valueChanges
       .pipe(takeUntilDestroyed(destroyRef))
       .subscribe((value) => this.navigate({ responsable: value || null, pagina: null }));
+  }
+
+/** "Actualizar": vuelve a pedir la lista y los contadores. */
+  protected refresh(): void {
+    this.claims.reload();
+    this.summary.reload();
   }
 
   protected goToPage(page: number): void {

@@ -34,6 +34,15 @@ const ADMIN_ORDER = {
   assignedWorkerId: 'worker-id',
 };
 
+
+const SUMMARY = {
+  pending: 5,
+  overdue: 2,
+  unassigned: 3,
+  byPriority: { URGENTE: 1, ALTA: 1, MEDIA: 2, BAJA: 1 },
+  generatedAt: '2026-12-07T15:00:00.000Z',
+};
+
 describe('administration of claims', () => {
   let view: Awaited<ReturnType<typeof setupOfferPage>>;
 
@@ -46,16 +55,66 @@ describe('administration of claims', () => {
   });
 
   afterEach(() => {
-    // La lista de responsables se pide en el listado y en el detalle; no es parte de estas pruebas.
+    // Responsables y resumen se piden al abrir la página; no son parte de cada prueba.
     view.http
       .match((request) => request.url === apiUrl('admin', 'claims', 'assignees'))
+      .filter((request) => !request.cancelled)
       .forEach((request) => request.flush([]));
+    view.http
+      .match((request) => request.url === apiUrl('admin', 'claims', 'summary'))
+      .filter((request) => !request.cancelled)
+      .forEach((request) => request.flush(SUMMARY));
     view.http.verify();
     sessionStorage.clear();
   });
 
   const listRequest = () => view.request('GET', 'admin', 'claims');
 
+  describe('summary (RF-51)', () => {
+    it('shows the pending counters and each card opens the list with its filter', async () => {
+      await view.visit('/admin/reclamos');
+      (await listRequest()).flush(page([row()]));
+      (await view.request('GET', 'admin', 'claims', 'summary')).flush(SUMMARY);
+      await view.render();
+
+      const cards = [
+        ...view.root().querySelectorAll<HTMLAnchorElement>('.claims-summary__card'),
+      ];
+            const text = (card: Element, part: string) =>
+        card.querySelector(`.claims-summary__${part}`)?.textContent?.trim();
+      expect(cards.map((card) => `${text(card, 'value')} ${text(card, 'label')}`)).toEqual([
+        '5 Pendientes',
+        '2 Vencidos',
+        '1 Urgentes',
+        '3 Sin responsable',
+      ]);
+      expect(cards.map((card) => card.getAttribute('href'))).toEqual([
+        '/admin/reclamos?situacion=PENDIENTE',
+        '/admin/reclamos?situacion=VENCIDO',
+        '/admin/reclamos?prioridad=URGENTE&situacion=PENDIENTE',
+        '/admin/reclamos?responsable=none&situacion=PENDIENTE',
+      ]);
+      expect(cards[1].classList).toContain('claims-summary__card--alert');
+      expect(cards[3].classList).not.toContain('claims-summary__card--alert');
+      expect(
+        view.root().querySelector('.claims-summary__breakdown')?.textContent?.replace(/\s+/g, ' '),
+      ).toContain('Urgente: 1');
+    });
+
+    it('keeps the list working when the summary fails', async () => {
+      await view.visit('/admin/reclamos');
+      (await listRequest()).flush(page([row()]));
+      (await view.request('GET', 'admin', 'claims', 'summary')).flush(null, {
+        status: 500,
+        statusText: 'Server Error',
+      });
+      await view.render();
+
+      expect(view.root().querySelector('.claims-summary')).toBeNull();
+      expect(view.root().querySelectorAll('.claim-row')).toHaveLength(1);
+    });
+  });
+  
   describe('list (#95)', () => {
     async function open(url = '/admin/reclamos', body: object = page([row()])) {
       await view.visit(url);
