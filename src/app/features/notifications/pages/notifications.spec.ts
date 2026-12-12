@@ -101,7 +101,25 @@ describe('notifications page (RF-33)', () => {
       null,
     ]);
   });
-  
+    it('lets the client answer the claim questions from the notice (RF-38)', async () => {
+    await open(
+      [
+        notification({
+          id: 'n1',
+          type: 'RECLAMO_INFO_SOLICITADA',
+          resourceType: 'PEDIDO',
+          resourceId: 'o1',
+        }),
+        notification({ id: 'n2', type: 'INASISTENCIA_MEDIDA', resourceType: 'PEDIDO', resourceId: 'o2' }),
+      ],
+      2,
+    );
+
+    const links = view.root().querySelectorAll('a.notification__link');
+    expect(links).toHaveLength(1);
+    expect(links[0].getAttribute('href')).toBe('/cliente/mis-pedidos/o1/seguimiento');
+    expect(links[0].textContent?.trim()).toBe('Responder');
+  });
   it('says when there are no notifications', async () => {
     await open([], 0);
 

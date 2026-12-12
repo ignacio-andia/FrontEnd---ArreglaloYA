@@ -70,7 +70,7 @@
           </div>
           <p class="notification__message">{{ notification.message }}</p>
                     @if (linkOf(notification); as link) {
-            <a class="notification__link" [routerLink]="link">Ver reclamo</a>
+            <a class="notification__link" [routerLink]="link.path">{{ link.label }}</a>
           }
           @if (notification.readAt === null) {
             <button

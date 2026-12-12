@@ -9,7 +9,12 @@ import { LoadingStateComponent } from '../../../../shared/components/loading-sta
 import { PaginatorComponent } from '../../../../shared/components/paginator/paginator.component';
 import { apiErrorMessages } from '../../../../shared/utils/api-error-message';
 import { DISPLAY_TIMEZONE } from '../../../../shared/utils/display-timezone';
-import { AppNotification, notificationLink } from '../../models/notification.model';
+import {
+  AppNotification,
+  NotificationLink,
+  areaOf,
+  notificationLink,
+} from '../../models/notification.model';
 import { NotificationsApiService } from '../../services/notifications-api.service';
 import { UnreadNotificationsStore } from '../../services/unread-notifications.store';
 
@@ -39,8 +44,15 @@ export class NotificationsPageComponent {
   private readonly api = inject(NotificationsApiService);
   private readonly store = inject(UnreadNotificationsStore);
   private readonly route = inject(ActivatedRoute);
-/** Ruta de cada aviso (o null), para el enlace "Ver reclamo". */
-protected readonly linkOf = notificationLink;
+  /** Cliente, trabajador o administrador: la bandeja es la misma en las tres áreas. */
+  private readonly area = areaOf(
+    this.route.snapshot.pathFromRoot.flatMap((r) => r.url.map((s) => s.path)).join('/'),
+  );
+
+  /** Enlace de cada aviso (o null), según el área donde se lee la bandeja. */
+  protected linkOf(notification: AppNotification): NotificationLink | null {
+    return notificationLink(notification, this.area);
+  }
   private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
 
