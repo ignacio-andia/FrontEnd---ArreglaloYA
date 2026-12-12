@@ -72,7 +72,11 @@
     @if (cards().length > 0) {
       <ul class="pay__list">
         @for (card of cards(); track card.payment.concept) {
-          <li class="pay" [class.pay--confirmed]="card.confirmed">
+          <li
+            class="pay"
+            [class.pay--confirmed]="card.confirmed"
+            [class.pay--reconciled]="card.payment.reconciled"
+          >
             <div class="pay__top">
               <h3 class="pay__concept">{{ concepts[card.payment.concept] }}</h3>
               <span class="pay__state">{{ card.state }}</span>
@@ -81,7 +85,16 @@
               <p class="pay__amount">Bs {{ headline.amount }}</p>
               <p class="offers__muted">{{ headline.caption }}</p>
             }
-            <p>{{ comparisons[card.payment.comparison] }}</p>
+            @if (card.payment.reconciled) {
+              <p class="pay__reconciled">
+                Pago conciliado: el cliente y el trabajador declararon el mismo monto
+                @if (card.payment.reconciledAt; as at) {
+                  ({{ at | date: 'dd/MM/yyyy HH:mm' : timezone }})
+                }
+              </p>
+            } @else {
+              <p>{{ comparisons[card.payment.comparison] }}</p>
+            }
             @if (card.payment.comparison === 'MONTOS_DIFERENTES') {
               <p>Diferencia (trabajador − cliente): Bs {{ card.payment.difference }}</p>
             }

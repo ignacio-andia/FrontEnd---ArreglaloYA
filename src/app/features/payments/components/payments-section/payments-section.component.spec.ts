@@ -154,6 +154,61 @@ describe('PaymentsSectionComponent', () => {
     expect(root().querySelector('app-declare-payment-form')).toBeNull();
   });
 
+  it('marks a payment as reconciled when both parties declared the same amount (RF-42)', async () => {
+    const declarations = [
+      declaration(),
+      declaration({
+        id: 'd2',
+        declaredBy: 'TRABAJADOR',
+        method: 'EFECTIVO',
+        createdAt: '2026-11-21T15:30:00.000Z',
+      }),
+    ];
+    await open(
+      'TRABAJADOR',
+      overview({
+        orderStatus: 'ANTICIPO_REGISTRADO',
+        payments: [
+          payment({
+            paymentId: 'p1',
+            declarations,
+            comparison: 'MONTOS_COINCIDEN',
+            difference: '0.00',
+            methodsMatch: false,
+            reconciled: true,
+            reconciledAt: '2026-11-21T15:30:00.000Z',
+          }),
+        ],
+      }),
+      receipts(),
+    );
+
+    const text = content();
+    expect(text).toContain('Conciliado');
+    expect(text).toContain(
+      'Pago conciliado: el cliente y el trabajador declararon el mismo monto (21/11/2026 11:30)',
+    );
+    expect(text).toContain('Las formas de pago declaradas no coinciden.');
+    expect(text).not.toContain('Los montos declarados coinciden');
+    expect(root().querySelector('.pay--reconciled')).not.toBeNull();
+  });
+
+  it('does not mark as reconciled a payment declared only by the client', async () => {
+    await open(
+      'CLIENTE',
+      overview({
+        payments: [
+          payment({ paymentId: 'p1', declarations: [declaration()], comparison: 'SOLO_CLIENTE' }),
+        ],
+      }),
+      receipts(),
+    );
+
+    expect(content()).toContain('Solo declaró el cliente');
+    expect(content()).not.toContain('Pago conciliado');
+    expect(root().querySelector('.pay--reconciled')).toBeNull();
+  });
+
   it('explains an order without agreement and without receipts', async () => {
     await open('CLIENTE', overview({ agreement: null, payments: [] }), receipts({ service: null }));
 

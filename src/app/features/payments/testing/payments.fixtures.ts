@@ -30,6 +30,8 @@ export function payment(overrides: Partial<Payment> = {}): Payment {
     comparison: 'SIN_DECLARACIONES',
     difference: null,
     methodsMatch: null,
+    reconciled: false,
+    reconciledAt: null,
     ...overrides,
   };
 }
