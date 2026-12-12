@@ -17,10 +17,11 @@ const PERSON = {
   description: 'Atiendo fugas',
   zone: { id: ZONE.id, name: ZONE.name, isActive: true },
   specialties: [{ id: CATEGORIES[1].id, name: 'Plomería', isActive: true }],
+  schedules: [{ dayOfWeek: 'LUNES' as const, startTime: '08:00', endTime: '12:00' }],
+  photoUpdatedAt: null as string | null,
 };
 const result: WorkerSearchResult = {
   ...PERSON,
-  schedules: [{ dayOfWeek: 'LUNES', startTime: '08:00', endTime: '12:00' }],
   rating: { average: null, count: 0 },
 };
 const searchPage = (data: WorkerSearchResult[], message: string | null = null, totalPages = 1) => ({
@@ -165,6 +166,33 @@ describe('worker search and public profile', () => {
       });
       await view.render();
       expect(view.content()).toContain('Muy puntual');
+    });
+
+    it('RF-11: shows the schedules and the initials when there is no photo', async () => {
+      await view.visit(`/trabajadores/${WORKER_ID}`);
+      await view.answer(path, profile());
+
+      expect(view.content()).toContain('Horarios de atención');
+      expect(view.content()).toContain('Lunes: 08:00 a 12:00');
+      expect(view.element('img.profile__photo')).toBeNull();
+      expect(view.text('.profile__photo--empty')).toBe('TR');
+    });
+
+    it('RF-11: shows the public photo without a token, refreshed by its date', async () => {
+      await view.visit(`/trabajadores/${WORKER_ID}`);
+      await view.answer(
+        path,
+        profile({
+          profile: { ...PERSON, schedules: [], photoUpdatedAt: '2026-12-12T15:00:00.000Z' },
+        }),
+      );
+
+      const photo = view.element<HTMLImageElement>('img.profile__photo');
+      expect(photo?.getAttribute('src')).toBe(
+        `${apiUrl('workers', WORKER_ID, 'photo')}?v=2026-12-12T15%3A00%3A00.000Z`,
+      );
+      expect(photo?.getAttribute('alt')).toBe('Foto de Tomás Rojas');
+      expect(view.content()).toContain('No registró horarios de atención.');
     });
 
     it('explains that a profile that is not approved is unavailable', async () => {
