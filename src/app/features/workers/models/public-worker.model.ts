@@ -38,10 +38,11 @@ export function workerPhotoUrl(
   return `${apiUrl('workers', worker.workerId, 'photo')}?v=${encodeURIComponent(worker.photoUpdatedAt)}`;
 }
 
-/** Promedio y cantidad de calificaciones visibles; `average` es `null` si no hay ninguna. */
 export interface RatingSummary {
   average: number | null;
   count: number;
+  /** RF-36: inasistencias confirmadas por el administrador (advertencia o suspensión). */
+  confirmedNoShows?: number;
 }
 
 export interface WorkerSearchResult extends PublicWorker {
@@ -79,11 +80,22 @@ export interface PublicWorkerProfile {
   recentOpinions: PublicOpinion[];
 }
 
-/** Calificación como texto. Sin calificaciones no se inventa un promedio. */
-export function ratingLabel({ average, count }: RatingSummary): string {
-  if (average === null || count === 0) {
-    return 'Sin calificaciones todavía';
-  }
+/**
+ * Calificación como texto. Sin calificaciones no se inventa un promedio. Las inasistencias
+ * confirmadas (RF-36) se muestran junto a ella, sin cambiar el promedio.
+ */
+export function ratingLabel({ average, count, confirmedNoShows = 0 }: RatingSummary): string {
   const noun = count === 1 ? 'calificación' : 'calificaciones';
-  return `${String(average).replace('.', ',')} de 5 (${count} ${noun})`;
+  const base =
+    average === null || count === 0
+      ? 'Sin calificaciones todavía'
+      : `${String(average).replace('.', ',')} de 5 (${count} ${noun})`;
+  if (confirmedNoShows === 0) {
+    return base;
+  }
+  const noShows =
+    confirmedNoShows === 1
+      ? '1 inasistencia confirmada'
+      : `${confirmedNoShows} inasistencias confirmadas`;
+  return `${base} · ${noShows}`;
 }
