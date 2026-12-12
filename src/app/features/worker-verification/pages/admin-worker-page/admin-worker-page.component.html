@@ -41,6 +41,24 @@
           </ul>
         </div>
       }
+      @if (current.allowedDecisions.includes('SUSPENDIDO') && current.activeWork; as work) {
+        @if (work.orders > 0 || work.offers > 0) {
+          <div class="offers__notice" role="note">
+            <p>
+              <strong>Trabajo en curso:</strong>
+              {{ work.orders }} {{ work.orders === 1 ? 'pedido asignado' : 'pedidos asignados' }} y
+              {{ work.offers }} {{ work.offers === 1 ? 'oferta vigente' : 'ofertas vigentes' }}.
+            </p>
+            <p>
+              Si lo suspende, sus ofertas quedan sin efecto y los trabajos acordados se detienen
+              hasta que lo reactive o el cliente cancele. Revise esos pedidos en
+              <a routerLink="/admin/pedidos">Pedidos</a> antes de decidir.
+            </p>
+          </div>
+        } @else {
+          <p class="offers__muted">No tiene pedidos asignados activos ni ofertas vigentes.</p>
+        }
+      }
       <app-profile-decision
         [profileId]="profile.id"
         [status]="profile.status"
