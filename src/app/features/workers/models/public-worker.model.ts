@@ -1,6 +1,14 @@
+import { apiUrl } from '../../../core/http/api-url';
 import { PageQuery, PaginationMeta } from '../../../core/models/pagination.model';
 import { CatalogRef } from '../../catalogs/models/catalog.model';
 import { WeekDay } from '../../worker-profile/models/week-day.model';
+
+/** Horario de atención activo. No es una reserva. */
+export interface PublicSchedule {
+  dayOfWeek: WeekDay;
+  startTime: string;
+  endTime: string;
+}
 
 /** Datos públicos de un trabajador aprobado: sin correo, teléfono ni documentos. */
 export interface PublicWorker {
@@ -11,6 +19,23 @@ export interface PublicWorker {
   description: string | null;
   zone: CatalogRef | null;
   specialties: CatalogRef[];
+  /** RF-11 (CU-11 paso 3): horarios de atención activos. */
+  schedules: PublicSchedule[];
+  /** RF-11: fecha de la foto vigente; `null` si no tiene foto. */
+  photoUpdatedAt: string | null;
+}
+
+/**
+ * RF-11: dirección de la foto pública (`GET /workers/:workerId/photo`, sin token). La fecha va
+ * en la dirección para que el navegador muestre la foto nueva cuando cambia. `null` sin foto.
+ */
+export function workerPhotoUrl(
+  worker: Pick<PublicWorker, 'workerId' | 'photoUpdatedAt'>,
+): string | null {
+  if (worker.photoUpdatedAt === null) {
+    return null;
+  }
+  return `${apiUrl('workers', worker.workerId, 'photo')}?v=${encodeURIComponent(worker.photoUpdatedAt)}`;
 }
 
 /** Promedio y cantidad de calificaciones visibles; `average` es `null` si no hay ninguna. */
@@ -20,8 +45,6 @@ export interface RatingSummary {
 }
 
 export interface WorkerSearchResult extends PublicWorker {
-  /** Horarios de atención activos. No son reservas. */
-  schedules: { dayOfWeek: WeekDay; startTime: string; endTime: string }[];
   rating: RatingSummary;
 }
 

@@ -17,8 +17,27 @@
   } @else if (worker.hasValue()) {
     @let current = worker.value();
     @let person = current.profile;
-    <h1 id="worker-title" class="offers__title">{{ person.firstName }} {{ person.lastName }}</h1>
-    <p class="offers__muted">{{ ratingLabel(current.rating) }}</p>
+    <div class="profile__header">
+      @if (photoUrl(person); as url) {
+        <img
+          class="profile__photo"
+          [src]="url"
+          [alt]="'Foto de ' + person.firstName + ' ' + person.lastName"
+          width="96"
+          height="96"
+        />
+      } @else {
+        <span class="profile__photo profile__photo--empty" aria-hidden="true">
+          {{ initials(person) }}
+        </span>
+      }
+      <div>
+        <h1 id="worker-title" class="offers__title">
+          {{ person.firstName }} {{ person.lastName }}
+        </h1>
+        <p class="offers__muted">{{ ratingLabel(current.rating) }}</p>
+      </div>
+    </div>
 
     <section class="offers__card" aria-labelledby="worker-about-title">
       <h2 id="worker-about-title" class="offers__subtitle">Sobre su trabajo</h2>
@@ -42,6 +61,22 @@
       </dl>
       @if (person.description) {
         <p class="profile__text">{{ person.description }}</p>
+      }
+    </section>
+
+    <section class="offers__card" aria-labelledby="worker-schedules-title">
+      <h2 id="worker-schedules-title" class="offers__subtitle">Horarios de atención</h2>
+      @if (person.schedules.length === 0) {
+        <p class="offers__muted">No registró horarios de atención.</p>
+      } @else {
+        <ul class="profile__schedules">
+          @for (schedule of person.schedules; track $index) {
+            <li>
+              {{ dayLabels[schedule.dayOfWeek] }}: {{ schedule.startTime }} a {{ schedule.endTime }}
+            </li>
+          }
+        </ul>
+        <p class="offers__muted">Son los horarios en que atiende; no son reservas.</p>
       }
     </section>
 

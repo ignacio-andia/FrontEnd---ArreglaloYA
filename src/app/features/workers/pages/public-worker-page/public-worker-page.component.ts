@@ -8,7 +8,8 @@ import { ErrorAlertComponent } from '../../../../shared/components/error-alert/e
 import { LoadingStateComponent } from '../../../../shared/components/loading-state/loading-state.component';
 import { apiErrorMessages, apiErrorStatus } from '../../../../shared/utils/api-error-message';
 import { DISPLAY_TIMEZONE } from '../../../../shared/utils/display-timezone';
-import { ratingLabel } from '../../models/public-worker.model';
+import { WEEK_DAY_LABELS } from '../../../worker-profile/models/week-day.model';
+import { PublicWorker, ratingLabel, workerPhotoUrl } from '../../models/public-worker.model';
 import { WorkersApiService } from '../../services/workers-api.service';
 
 const PROFILE_ERROR = 'No se pudo cargar el perfil.';
@@ -30,6 +31,8 @@ export class PublicWorkerPageComponent {
 
   protected readonly timezone = DISPLAY_TIMEZONE;
   protected readonly ratingLabel = ratingLabel;
+  protected readonly photoUrl = workerPhotoUrl;
+  protected readonly dayLabels = WEEK_DAY_LABELS;
   /** Dentro del área de cliente se puede volver a la búsqueda. */
   protected readonly fromSearch = this.route.snapshot.data['fromSearch'] === true;
 
@@ -72,4 +75,9 @@ export class PublicWorkerPageComponent {
     }
     return this.worker.hasValue() ? this.worker.value().recentOpinions : [];
   });
+
+  /** Iniciales cuando no hay foto (decorativas: el nombre ya está en el título). */
+  protected initials(worker: Pick<PublicWorker, 'firstName' | 'lastName'>): string {
+    return `${worker.firstName.charAt(0)}${worker.lastName.charAt(0)}`.toUpperCase();
+  }
 }

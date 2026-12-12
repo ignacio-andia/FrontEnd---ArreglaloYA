@@ -66,6 +66,12 @@
       [showPending]="false"
     />
 
+    <app-worker-photo-panel
+      class="my-profile__block"
+      [photoUpdatedAt]="profile.value().photoUpdatedAt"
+      (changed)="onPhotoChanged($event)"
+    />
+
     @if (zoneIsFixed()) {
       <app-worker-zone-panel class="my-profile__block" (changed)="onZoneRequestChanged()" />
     }

@@ -51,6 +51,7 @@ export function workerProfile(overrides: Partial<WorkerProfile> = {}): WorkerPro
       { field: 'phone', message: 'Registre un teléfono de contacto en su cuenta' },
       { field: 'schedules', message: 'Registre al menos un horario de atención activo' },
     ],
+    photoUpdatedAt: null,
     canEdit: true,
     canSubmit: false,
     ...overrides,
