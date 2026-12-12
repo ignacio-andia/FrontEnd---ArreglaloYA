@@ -6,7 +6,7 @@ import {
 } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import { provideRouter } from '@angular/router';
+import { ActivatedRoute, Params, convertToParamMap, provideRouter } from '@angular/router';
 import { SessionStore } from '../../../../core/auth/session.store';
 import { apiUrl } from '../../../../core/http/api-url';
 import { apiErrorInterceptor } from '../../../../core/interceptors/api-error.interceptor';
@@ -43,7 +43,7 @@ describe('PublishOrderPageComponent', () => {
   let element: HTMLElement;
   let httpTesting: HttpTestingController;
 
-  async function render(): Promise<void> {
+  async function render(query: Params | null = null): Promise<void> {
     sessionStorage.clear();
     stubObjectUrls();
     TestBed.configureTestingModule({
@@ -51,6 +51,15 @@ describe('PublishOrderPageComponent', () => {
         provideRouter([]),
         provideHttpClient(withInterceptors([authInterceptor, apiErrorInterceptor])),
         provideHttpClientTesting(),
+        // RF-35: «Publicar de nuevo» llega con los datos del pedido vencido en la URL.
+        ...(query === null
+          ? []
+          : [
+              {
+                provide: ActivatedRoute,
+                useValue: { snapshot: { queryParamMap: convertToParamMap(query) } },
+              },
+            ]),
       ],
     });
     TestBed.inject(SessionStore).setSession({
@@ -161,6 +170,44 @@ describe('PublishOrderPageComponent', () => {
     expect(element.querySelector('[aria-current="step"]')?.textContent).toContain(
       'Datos del pedido',
     );
+  });
+
+  it('RF-35: republishes an expired order with its category, zone and budget', async () => {
+    await render({
+      desde: 'pedido-vencido',
+      categoria: CATEGORY.id,
+      zona: ZONE.id,
+      presupuesto: '150.50',
+    });
+    await loadCatalogs();
+
+    expect(element.textContent).toContain('Publica de nuevo un pedido vencido');
+    expect(field<HTMLSelectElement>('categoryId').value).toBe(CATEGORY.id);
+    expect(field<HTMLSelectElement>('zoneId').value).toBe(ZONE.id);
+    expect(field<HTMLInputElement>('budgetAmount').value).toBe('150.50');
+    expect(field<HTMLTextAreaElement>('description').value).toBe('');
+    expect(field<HTMLInputElement>('addressLine').value).toBe('');
+  });
+
+  it('RF-35: clears a category or zone that is no longer active', async () => {
+    await render({
+      desde: 'pedido-vencido',
+      categoria: 'categoria-desactivada',
+      zona: ZONE.id,
+      presupuesto: '80',
+    });
+    await loadCatalogs();
+
+    expect(field<HTMLSelectElement>('categoryId').value).toBe('');
+    expect(field<HTMLSelectElement>('zoneId').value).toBe(ZONE.id);
+  });
+
+  it('does not show the republish notice on a normal publication', async () => {
+    await render();
+    await loadCatalogs();
+
+    expect(element.textContent).not.toContain('Publica de nuevo un pedido vencido');
+    expect(field<HTMLSelectElement>('categoryId').value).toBe('');
   });
 
   it('blocks the form when there are no active zones', async () => {

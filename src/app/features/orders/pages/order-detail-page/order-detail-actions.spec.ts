@@ -123,6 +123,31 @@ describe('OrderDetailPageComponent (acciones)', () => {
     expect(text()).toContain('Se cumplió el plazo de 7 días');
   });
 
+  it('RF-35: offers to publish an expired order again with its category, zone and budget', async () => {
+    const expired = ownerOrder({ status: 'VENCIDO', canEdit: false, canCancel: false, images: [] });
+    await open(expired);
+
+    const link = [...element().querySelectorAll<HTMLAnchorElement>('a')].find(
+      (anchor) => anchor.textContent?.trim() === 'Publicar de nuevo',
+    );
+    expect(link).toBeDefined();
+    const url = new URL(link!.href);
+    expect(url.pathname).toBe('/cliente/publicar-pedido');
+    expect(Object.fromEntries(url.searchParams)).toEqual({
+      desde: expired.id,
+      categoria: expired.category.id,
+      zona: expired.zone.id,
+      presupuesto: expired.budgetAmount,
+    });
+    expect(text()).toContain('con un plazo nuevo de 7 días');
+  });
+
+  it('RF-35: does not offer to publish again an order that has not expired', async () => {
+    await open();
+
+    expect(text()).not.toContain('Publicar de nuevo');
+  });
+
   it.each(['ACORDADO', 'EN_EJECUCION'] as const)(
     'explains that a %s order is cancelled as agreed work',
     async (status) => {
