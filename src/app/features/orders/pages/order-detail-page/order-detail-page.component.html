@@ -79,6 +79,28 @@
       </p>
     }
 
+    @if (current.status === 'VENCIDO') {
+      <!-- RF-35 (criterio 2): el pedido vencido no se reabre; se publica uno nuevo. -->
+      <div class="detail__actions">
+        <a
+          class="detail__primary"
+          routerLink="/cliente/publicar-pedido"
+          [queryParams]="{
+            desde: current.id,
+            categoria: current.category.id,
+            zona: current.zone.id,
+            presupuesto: current.budgetAmount,
+          }"
+        >
+          Publicar de nuevo
+        </a>
+      </div>
+      <p class="detail__muted">
+        Se crea un pedido nuevo con la misma categoría, zona y presupuesto, con un plazo nuevo de 7
+        días. Tendrá que escribir otra vez la descripción, la dirección y subir las fotos.
+      </p>
+    }
+
     @if (tracked()) {
       <div class="detail__actions">
         <a

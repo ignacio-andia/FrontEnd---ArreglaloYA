@@ -50,6 +50,14 @@
           </div>
         }
 
+        @if (republishing()) {
+          <p class="form-notice" role="status">
+            Publica de nuevo un pedido vencido: se copiaron la categoría, la zona y el presupuesto.
+            Escriba otra vez la descripción y la dirección y suba las fotos, porque el pedido
+            vencido ya no las conserva.
+          </p>
+        }
+
         @if (catalogsLoading()) {
           <p class="publish__state" role="status">Cargando categorías y zonas…</p>
         } @else if (catalogsError(); as message) {

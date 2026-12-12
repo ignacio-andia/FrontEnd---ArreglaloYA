@@ -5,13 +5,14 @@ import {
   Injector,
   afterNextRender,
   computed,
+  effect,
   inject,
   signal,
 } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { rxResource, takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { RouterLink } from '@angular/router';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 import { finalize } from 'rxjs';
 import { CatalogsApiService } from '../../../catalogs/services/catalogs-api.service';
 import { apiErrorMessages, apiErrorStatus } from '../../../../shared/utils/api-error-message';
@@ -114,6 +115,7 @@ export class PublishOrderPageComponent {
   private readonly injector = inject(Injector);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly fb = inject(NonNullableFormBuilder);
+  private readonly route = inject(ActivatedRoute);
 
   protected readonly limits = {
     minDescription: ORDER_DESCRIPTION_MIN_LENGTH,
@@ -186,6 +188,43 @@ export class PublishOrderPageComponent {
   protected readonly result = signal<OrderWithWarnings | null>(null);
 
   private request: CreateOrderRequest | null = null;
+
+  /**
+   * RF-35 (criterio 2): «Publicar de nuevo» desde un pedido vencido llega con
+   * `?desde=&categoria=&zona=&presupuesto=`. Solo se copian esos tres datos: el pedido vencido
+   * ya no conserva la descripción, la dirección ni las fotos (adenda v1.1 §2.1). Se publica un
+   * pedido nuevo, con su propio plazo de 7 días.
+   */
+  protected readonly republishing = signal(false);
+
+  constructor() {
+    const query = this.route.snapshot.queryParamMap;
+    const prefill = {
+      categoryId: query.get('categoria') ?? '',
+      zoneId: query.get('zona') ?? '',
+      budgetAmount: query.get('presupuesto') ?? '',
+    };
+    if (query.get('desde') !== null && prefill.categoryId && prefill.zoneId) {
+      this.form.patchValue(prefill);
+      this.republishing.set(true);
+    }
+    // Una categoría o zona que ya no está activa no se puede elegir: se vacía el campo.
+    effect(() => {
+      if (!this.categories.hasValue() || !this.zones.hasValue()) {
+        return;
+      }
+      const { categoryId, zoneId } = this.form.controls;
+      if (
+        categoryId.value &&
+        !this.categoryOptions().some((item) => item.id === categoryId.value)
+      ) {
+        categoryId.setValue('');
+      }
+      if (zoneId.value && !this.zoneOptions().some((item) => item.id === zoneId.value)) {
+        zoneId.setValue('');
+      }
+    });
+  }
 
   /** Mensaje de error visible de un campo, o `null` si no debe mostrarse todavía. */
   protected errorFor(field: FormField): string | null {
