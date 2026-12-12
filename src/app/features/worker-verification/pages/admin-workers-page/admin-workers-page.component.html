@@ -4,6 +4,24 @@
     Primero aparecen los perfiles que esperan revisión desde hace más tiempo.
   </p>
 
+  <form class="offers__filters" [formGroup]="searchForm" (ngSubmit)="applySearch()" role="search">
+    <label for="workers-search">Buscar</label>
+    <input
+      id="workers-search"
+      class="workers__search"
+      type="search"
+      formControlName="search"
+      placeholder="Nombre, apellido o correo"
+      [maxlength]="searchMaxLength"
+    />
+    <button type="submit" class="offers__primary">Buscar</button>
+    @if (search()) {
+      <button type="button" class="offers__secondary" (click)="clearSearch()">
+        Quitar búsqueda
+      </button>
+    }
+  </form>
+
   <div class="offers__filters" [formGroup]="filters">
     <label for="workers-status">Estado</label>
     <select id="workers-status" formControlName="status">
@@ -49,7 +67,11 @@
         </button>
       </div>
     } @else {
-      <app-empty-state heading="No hay perfiles con estos filtros." />
+      @if (search()) {
+        <app-empty-state [heading]="'No hay trabajadores que coincidan con «' + search() + '».'" />
+      } @else {
+        <app-empty-state heading="No hay perfiles con estos filtros." />
+      }
     }
   } @else {
     <ul class="offers__list">

@@ -15,6 +15,7 @@ import {
   WORKER_PROFILE_STATUS_LABELS,
   WorkerProfileStatus,
 } from '../../../worker-profile/models/worker-profile-status.model';
+import { WORKER_SEARCH_MAX_LENGTH } from '../../models/admin-worker-profile.model';
 import { AdminWorkerProfilesApiService } from '../../services/admin-worker-profiles-api.service';
 
 export const WORKERS_PAGE_SIZE = 20;
@@ -22,8 +23,9 @@ const ALL = 'TODOS';
 const LIST_ERROR = 'No se pudieron cargar los perfiles.';
 
 /**
- * Bandeja de revisión de trabajadores. Sin filtro muestra los pendientes; los filtros se guardan
- * en la URL (`?estado=&zona=&categoria=&pagina=`).
+ * Bandeja de revisión de trabajadores. Sin filtro muestra los pendientes; con una búsqueda y sin
+ * estado elegido busca en todos los estados (RF-47). Los filtros se guardan en la URL
+ * (`?buscar=&estado=&zona=&categoria=&pagina=`).
  */
 @Component({
   selector: 'app-admin-workers-page',
@@ -49,15 +51,25 @@ export class AdminWorkersPageComponent {
   protected readonly statuses = WORKER_PROFILE_STATUSES;
   protected readonly labels = WORKER_PROFILE_STATUS_LABELS;
   protected readonly timezone = DISPLAY_TIMEZONE;
+  protected readonly searchMaxLength = WORKER_SEARCH_MAX_LENGTH;
 
   private readonly query = toSignal(this.route.queryParamMap, { requireSync: true });
+  /** RF-47: nombre, apellido o correo. */
+  protected readonly search = computed(() =>
+    (this.query().get('buscar') ?? '').trim().slice(0, WORKER_SEARCH_MAX_LENGTH),
+  );
   /** `null` cuando se piden todos los estados. */
   protected readonly status = computed((): WorkerProfileStatus | null => {
     const value = this.query().get('estado');
     if (value === ALL) {
       return null;
     }
-    return WORKER_PROFILE_STATUSES.find((status) => status === value) ?? 'PENDIENTE';
+    const chosen = WORKER_PROFILE_STATUSES.find((status) => status === value);
+    if (chosen) {
+      return chosen;
+    }
+    // Quien busca a alguien por su nombre no sabe en qué estado está.
+    return this.search() === '' ? 'PENDIENTE' : null;
   });
   protected readonly zoneId = computed(() => this.query().get('zona'));
   protected readonly categoryId = computed(() => this.query().get('categoria'));
@@ -78,6 +90,7 @@ export class AdminWorkersPageComponent {
 
   protected readonly profiles = rxResource({
     params: () => ({
+      search: this.search(),
       status: this.status(),
       zoneId: this.zoneId(),
       categoryId: this.categoryId(),
@@ -85,6 +98,7 @@ export class AdminWorkersPageComponent {
     }),
     stream: ({ params }) =>
       this.profilesApi.list({
+        search: params.search || undefined,
         status: params.status ?? undefined,
         zoneId: params.zoneId ?? undefined,
         categoryId: params.categoryId ?? undefined,
@@ -108,6 +122,9 @@ export class AdminWorkersPageComponent {
     zone: new FormControl('', { nonNullable: true }),
     category: new FormControl('', { nonNullable: true }),
   });
+  protected readonly searchForm = new FormGroup({
+    search: new FormControl('', { nonNullable: true }),
+  });
 
   constructor() {
     effect(() => {
@@ -122,17 +139,31 @@ export class AdminWorkersPageComponent {
         },
         { emitEvent: false },
       );
+      this.searchForm.setValue({ search: this.search() }, { emitEvent: false });
     });
     this.filters.valueChanges
       .pipe(takeUntilDestroyed(inject(DestroyRef)))
       .subscribe(({ status, zone, category }) =>
         this.navigate({
-          estado: status === 'PENDIENTE' ? null : status,
+          // Con búsqueda, «Pendiente» se guarda en la URL: sin estado busca en todos.
+          estado: status === 'PENDIENTE' && this.search() === '' ? null : status,
           zona: zone || null,
           categoria: category || null,
           pagina: null,
         }),
       );
+  }
+
+  /** RF-47: aplica la búsqueda (Enter o «Buscar») y vuelve a la primera página. */
+  protected applySearch(): void {
+    const search = this.searchForm.getRawValue().search.trim();
+    // Sin estado elegido, la búsqueda abarca todos los estados (ver `status`).
+    this.navigate({ buscar: search || null, pagina: null });
+  }
+
+  protected clearSearch(): void {
+    this.searchForm.setValue({ search: '' });
+    this.navigate({ buscar: null, pagina: null });
   }
 
   protected goToPage(page: number): void {

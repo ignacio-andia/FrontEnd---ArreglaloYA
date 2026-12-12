@@ -67,6 +67,7 @@ export function adminProfile(
       },
     ],
     allowedDecisions: DECISIONS[status] ?? [],
+    activeWork: { orders: 0, offers: 0 },
     ...overrides,
   };
 }
