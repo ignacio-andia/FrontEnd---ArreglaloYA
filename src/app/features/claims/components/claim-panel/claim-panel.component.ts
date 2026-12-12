@@ -10,6 +10,7 @@ import { Workflow } from '../../../workflow/models/workflow.model';
 import { CLAIM_STATUS_LABELS, Claim, ClaimParty, isFullClaim } from '../../models/claim.model';
 import { ClaimsApiService } from '../../services/claims-api.service';
 import { ClaimDetailComponent } from '../claim-detail/claim-detail.component';
+import { ClaimInfoPartyComponent } from '../claim-info-party/claim-info-party.component';
 
 const CLAIM_ERROR = 'No se pudo consultar el reclamo.';
 
@@ -30,7 +31,7 @@ function mayHaveClaim({ status, execution }: Workflow): boolean {
  */
 @Component({
   selector: 'app-claim-panel',
-  imports: [DatePipe, ClaimDetailComponent, ErrorAlertComponent, LoadingStateComponent],
+  imports: [DatePipe, ClaimDetailComponent, ErrorAlertComponent, LoadingStateComponent, ClaimInfoPartyComponent],
   templateUrl: './claim-panel.component.html',
   styleUrls: ['../../../offers/offer-pages.scss'],
   // Sin reclamo no ocupa sitio en la cuadrícula de la página.

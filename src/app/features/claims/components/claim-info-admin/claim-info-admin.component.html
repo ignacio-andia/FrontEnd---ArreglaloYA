@@ -1,0 +1,57 @@
+<details class="offers__card claim-info" (toggle)="toggled($event)">
+  <summary class="claim-info__summary">Pedir más información a las partes</summary>
+
+  @if (requests.isLoading() && !requests.hasValue()) {
+    <app-loading-state message="Cargando las preguntas…" />
+  } @else if (errorMessage(); as message) {
+    <app-error-alert [message]="message" (retry)="requests.reload()" />
+  } @else if (requests.hasValue()) {
+    @if (requests.value().length === 0) {
+      <p class="offers__muted">Todavía no se pidió información a las partes.</p>
+    } @else {
+      <ol class="claim-info__list">
+        @for (item of requests.value(); track item.id) {
+          <li class="claim-info__item">
+            <p class="claim-info__meta">
+              Para: {{ labels[item.target] }} ·
+              {{ item.askedAt | date: 'dd/MM/yyyy HH:mm' : timezone }}
+            </p>
+            <p class="claim-info__question">{{ item.question }}</p>
+            @if (item.answer !== null) {
+              <p class="claim-info__answer"><strong>Respuesta:</strong> {{ item.answer }}</p>
+            } @else {
+              <p class="offers__muted claim-info__waiting">Sin respuesta todavía.</p>
+            }
+          </li>
+        }
+      </ol>
+    }
+  }
+
+  @if (pending()) {
+    <form class="claim-info__form" [formGroup]="form" (ngSubmit)="send()" novalidate>
+      <label class="claim-info__label" for="claim-info-target">Preguntar a</label>
+      <select id="claim-info-target" class="claim-info__field claim-info__target" formControlName="target">
+        @for (option of targets; track option) {
+          <option [value]="option">{{ labels[option] }}</option>
+        }
+      </select>
+      <label class="claim-info__label" for="claim-info-question">Pregunta</label>
+      <textarea
+        id="claim-info-question"
+        class="claim-info__field claim-info__question-field"
+        rows="3"
+        formControlName="question"
+        [attr.maxlength]="questionMax"
+      ></textarea>
+      @for (message of errors(); track message) {
+        <p class="claim-info__error" role="alert">{{ message }}</p>
+      }
+      <button type="submit" class="claim-info__send" [disabled]="sending()">
+        {{ sending() ? 'Enviando…' : 'Enviar pregunta' }}
+      </button>
+    </form>
+  } @else {
+    <p class="offers__muted">El reclamo está resuelto: ya no se puede pedir información.</p>
+  }
+</details>
