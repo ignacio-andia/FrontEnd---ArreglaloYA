@@ -29,6 +29,9 @@ import {
           </strong>
           declaró Bs {{ item.amount }} · {{ methods[item.method] }} ·
           {{ item.createdAt | date: 'dd/MM/yyyy HH:mm' : timezone }}
+          @if (item.hasReference) {
+            · con comprobante
+          }
         </li>
       }
     </ul>

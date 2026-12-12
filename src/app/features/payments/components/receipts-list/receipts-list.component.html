@@ -24,9 +24,30 @@
           {{ methods[item.declaration.method] }} ·
           {{ item.declaration.createdAt | date: 'dd/MM/yyyy HH:mm' : timezone }}
         </p>
+        @if (item.declaration.hasReference) {
+          <figure class="receipt__reference">
+            <app-private-image
+              class="receipt__image"
+              variant="full"
+              [loader]="referenceLoader()"
+              [imageId]="item.declaration.id"
+              [alt]="
+                'Comprobante adjunto por el ' +
+                parties[item.declaration.declaredBy].toLowerCase() +
+                ' (' +
+                concepts[item.concept] +
+                ')'
+              "
+            />
+            <figcaption class="receipts__muted">Comprobante adjunto (referencia)</figcaption>
+          </figure>
+        }
       </li>
     }
   </ul>
+}
+@if (anyReference()) {
+  <p class="receipts__notice">{{ current.referenceNotice }}</p>
 }
 <p class="receipts__muted">
   Estas constancias registran lo declarado por las partes; no son comprobantes bancarios. La
