@@ -44,6 +44,11 @@
   font-weight: tokens.$font-weight-semibold;
 }
 
+// RF-12: indicación de perfil revisado.
+.profile__review {
+  border-left: 4px solid var(--color-primary);
+}
+
 .profile__schedules {
   margin: 0;
   padding-left: tokens.$space-6;
