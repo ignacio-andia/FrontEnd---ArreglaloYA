@@ -102,6 +102,33 @@ describe('notifications page (RF-33)', () => {
     ]);
   });
   
+  it('takes the worker to the order the client modified (RF-18)', async () => {
+    await open(
+      [
+        notification({
+          id: 'n1',
+          type: 'PEDIDO_EDITADO',
+          title: 'Pedido modificado',
+          resourceType: 'PEDIDO',
+          resourceId: 'a1a1b2c3-0000-4000-8000-000000000001',
+        }),
+        notification({ id: 'n2', type: 'PEDIDO_VENCIDO', resourceType: 'PEDIDO', resourceId: 'x' }),
+        notification({ id: 'n3', type: 'PEDIDO_EDITADO', resourceType: 'PEDIDO', resourceId: null }),
+      ],
+      3,
+    );
+
+    const links = Array.from(view.root().querySelectorAll('.notification')).map((item) => {
+      const link = item.querySelector('a.notification__link');
+      return link ? [link.getAttribute('href'), link.textContent?.trim()] : null;
+    });
+    expect(links).toEqual([
+      ['/trabajador/pedidos/a1a1b2c3-0000-4000-8000-000000000001', 'Ver pedido'],
+      null,
+      null,
+    ]);
+  });
+
   it('says when there are no notifications', async () => {
     await open([], 0);
 

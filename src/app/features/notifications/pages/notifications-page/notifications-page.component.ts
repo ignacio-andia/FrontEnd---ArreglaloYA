@@ -9,7 +9,11 @@ import { LoadingStateComponent } from '../../../../shared/components/loading-sta
 import { PaginatorComponent } from '../../../../shared/components/paginator/paginator.component';
 import { apiErrorMessages } from '../../../../shared/utils/api-error-message';
 import { DISPLAY_TIMEZONE } from '../../../../shared/utils/display-timezone';
-import { AppNotification, notificationLink } from '../../models/notification.model';
+import {
+  AppNotification,
+  notificationLink,
+  notificationLinkLabel,
+} from '../../models/notification.model';
 import { NotificationsApiService } from '../../services/notifications-api.service';
 import { UnreadNotificationsStore } from '../../services/unread-notifications.store';
 
@@ -39,8 +43,9 @@ export class NotificationsPageComponent {
   private readonly api = inject(NotificationsApiService);
   private readonly store = inject(UnreadNotificationsStore);
   private readonly route = inject(ActivatedRoute);
-/** Ruta de cada aviso (o null), para el enlace "Ver reclamo". */
+/** Ruta de cada aviso (o null) y el texto de su enlace («Ver reclamo» o «Ver pedido»). */
 protected readonly linkOf = notificationLink;
+  protected readonly linkLabelOf = notificationLinkLabel;
   private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
 
