@@ -1,3 +1,4 @@
+import { DatePipe } from '@angular/common';
 import {
   Component,
   ElementRef,
@@ -15,6 +16,7 @@ import { rxResource } from '@angular/core/rxjs-interop';
 import { ErrorAlertComponent } from '../../../../shared/components/error-alert/error-alert.component';
 import { LoadingStateComponent } from '../../../../shared/components/loading-state/loading-state.component';
 import { apiErrorMessages } from '../../../../shared/utils/api-error-message';
+import { DISPLAY_TIMEZONE } from '../../../../shared/utils/display-timezone';
 import { OfferParty } from '../../../offers/models/offer.model';
 import { Workflow, WorkerClearance, hasVisitCost } from '../../../workflow/models/workflow.model';
 import {
@@ -44,6 +46,7 @@ const RECEIPTS_ERROR = 'No se pudieron cargar las constancias.';
   selector: 'app-payments-section',
   imports: [
     ConfirmVisitPaymentComponent,
+    DatePipe,
     DeclarationListComponent,
     DeclarePaymentFormComponent,
     ErrorAlertComponent,
@@ -72,6 +75,7 @@ export class PaymentsSectionComponent {
 
   protected readonly concepts = CONCEPT_LABELS;
   protected readonly comparisons = COMPARISON_LABELS;
+  protected readonly timezone = DISPLAY_TIMEZONE;
 
   private readonly orderId = computed(() => this.workflow().orderId);
 
@@ -228,6 +232,9 @@ function headlineOf(
 
 /** Solo confirma el trabajador; lo declarado sin su confirmación se distingue al cancelar. */
 function stateLabel(payment: Payment, confirmed: boolean, cancelled: boolean): string {
+  if (payment.reconciled) {
+    return 'Conciliado';
+  }
   if (confirmed) {
     return 'Confirmado por el trabajador';
   }

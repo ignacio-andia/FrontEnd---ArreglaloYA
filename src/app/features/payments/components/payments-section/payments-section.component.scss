@@ -71,6 +71,15 @@
   border-left-color: var(--color-primary);
 }
 
+.pay--reconciled {
+  border-left-color: var(--color-primary-dark);
+}
+
+.pay__reconciled {
+  color: var(--color-primary-dark);
+  font-weight: tokens.$font-weight-semibold;
+}
+
 .pay__top {
   display: flex;
   flex-wrap: wrap;

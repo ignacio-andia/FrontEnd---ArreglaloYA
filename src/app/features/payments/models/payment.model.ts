@@ -29,11 +29,15 @@ export interface Payment {
   expectedAmount: string | null;
   requiredConfirmation: 'TRABAJADOR';
   declarations: PaymentDeclaration[];
-  /** Informativa: no concilia ni cambia el pedido. */
+  /** `MONTOS_COINCIDEN` es un pago conciliado; ninguna comparación cambia el pedido. */
   comparison: DeclarationComparison;
   /** Monto del trabajador menos el del cliente. */
   difference: string | null;
   methodsMatch: boolean | null;
+  /** RF-42: el cliente y el trabajador declararon el mismo monto. */
+  reconciled: boolean;
+  /** Fecha de la segunda declaración, la que concilió el pago. */
+  reconciledAt: string | null;
 }
 
 export interface Balance {
