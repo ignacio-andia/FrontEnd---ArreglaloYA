@@ -98,6 +98,13 @@ describe('DeactivateAccountComponent', () => {
     expect(navigate).toHaveBeenCalledWith('/auth/login', {
       state: { loginNotice: 'account-deactivated' },
     });
+    // RF-01: también se cierra el token en el servidor (con la cuenta inactiva responde 401).
+    httpTesting
+      .expectOne(apiUrl('auth', 'logout'))
+      .flush(
+        { statusCode: 401, message: 'Sesión inválida' },
+        { status: 401, statusText: 'Unauthorized' },
+      );
   });
 
   it('keeps the session and shows the backend message on 409', () => {

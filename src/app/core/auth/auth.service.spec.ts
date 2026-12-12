@@ -2,6 +2,7 @@ import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { ApplicationInitStatus, inject, provideAppInitializer } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { Router } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { apiUrl } from '../http/api-url';
 import { apiErrorInterceptor } from '../interceptors/api-error.interceptor';
@@ -157,8 +158,8 @@ describe('AuthService', () => {
     });
   });
 
-  describe('logout', () => {
-    it('clears the session locally without calling the backend', () => {
+  describe('logout (RF-01)', () => {
+    it('clears the session at once and closes the token on the backend', () => {
       const { service, session } = setup();
       session.setSession(authResponse);
 
@@ -167,6 +168,39 @@ describe('AuthService', () => {
       expect(session.token()).toBeNull();
       expect(session.user()).toBeNull();
       expect(sessionStorage.getItem(TOKEN_STORAGE_KEY)).toBeNull();
+      const request = httpTesting.expectOne(apiUrl('auth', 'logout'));
+      expect(request.request.method).toBe('POST');
+      expect(request.request.body).toBeNull();
+      expect(request.request.headers.get('Authorization')).toBe(
+        `Bearer ${authResponse.accessToken}`,
+      );
+      request.flush(null, { status: 204, statusText: 'No Content' });
+    });
+
+    it('ignores a failed logout and does not send the user to the login page', async () => {
+      const { service, session } = setup();
+      const router = TestBed.inject(Router);
+      const navigate = vi.spyOn(router, 'navigateByUrl');
+      session.setSession(authResponse);
+
+      service.logout();
+      httpTesting
+        .expectOne(apiUrl('auth', 'logout'))
+        .flush(
+          { statusCode: 401, message: 'Sesión inválida' },
+          { status: 401, statusText: 'Unauthorized' },
+        );
+      await Promise.resolve();
+
+      expect(session.token()).toBeNull();
+      expect(navigate).not.toHaveBeenCalled();
+    });
+
+    it('does not call the backend without a session', () => {
+      const { service } = setup();
+
+      service.logout();
+
       httpTesting.expectNone(() => true);
     });
   });

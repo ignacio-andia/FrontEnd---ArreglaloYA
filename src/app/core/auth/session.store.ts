@@ -45,7 +45,7 @@ export class SessionStore {
     this.userState.set(user);
   }
 
-  /** Cierra la sesión localmente. El backend no tiene logout ni revocación de tokens. */
+  /** Borra la sesión del navegador. `AuthService.logout` además la cierra en el backend (RF-01). */
   clear(): void {
     this.tokenState.set(null);
     this.userState.set(null);

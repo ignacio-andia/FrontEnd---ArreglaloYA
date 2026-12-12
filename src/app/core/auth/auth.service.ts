@@ -8,7 +8,8 @@ import { SessionStore } from './session.store';
 /**
  * Operaciones de autenticación contra `/api/auth`.
  * El estado de la sesión vive en SessionStore; este servicio solo lo actualiza.
- * No hay logout, refresh ni revocación en el backend: el cierre de sesión es local.
+ * Cerrar sesión avisa al backend (`POST /auth/logout`, RF-01) para que el token deje de servir.
+ * No hay refresh de tokens.
  */
 @Service()
 export class AuthService {
@@ -39,11 +40,24 @@ export class AuthService {
   }
 
   /**
-   * Cierra la sesión localmente. El backend no tiene endpoint de logout ni revocación:
-   * el token deja de usarse en el frontend, pero sigue siendo válido hasta su expiración.
+   * Cierra la sesión (RF-01, CU-01 A3). Primero la cierra en el navegador, para que la pantalla
+   * no espere al servidor, y después pide `POST /auth/logout` con el token que se usaba: desde
+   * ahí ese token ya no sirve aunque no haya vencido. Si la petición falla (sin red, token ya
+   * vencido) la sesión local queda cerrada igual y no se muestra ningún error: con la sesión ya
+   * limpia, `apiErrorInterceptor` no redirige al login.
    */
   logout(): void {
+    const token = this.session.token();
     this.session.clear();
+    if (token === null) {
+      return;
+    }
+    // El token va explícito: authInterceptor ya no lo agrega porque la sesión está limpia.
+    this.http
+      .post<void>(apiUrl('auth', 'logout'), null, {
+        headers: { Authorization: `Bearer ${token}` },
+      })
+      .subscribe({ error: () => undefined });
   }
 
   /**
