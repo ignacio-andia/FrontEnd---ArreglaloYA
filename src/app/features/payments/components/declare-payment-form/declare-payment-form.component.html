@@ -49,6 +49,40 @@
     }
   </fieldset>
 
+  <div class="field">
+    <label class="field__label" [for]="fieldId() + '-reference'">Comprobante (opcional)</label>
+    <input
+      #referenceInput
+      class="field__file"
+      type="file"
+      [id]="fieldId() + '-reference'"
+      [accept]="referenceAccept"
+      [attr.aria-invalid]="referenceError() ? 'true' : null"
+      [attr.aria-describedby]="
+        referenceError()
+          ? fieldId() + '-reference-hint ' + fieldId() + '-reference-error'
+          : fieldId() + '-reference-hint'
+      "
+      (change)="chooseReference($event)"
+    />
+    <p class="field__hint" [id]="fieldId() + '-reference-hint'">
+      Por ejemplo, la captura del pago por QR. JPG, PNG o WebP de hasta
+      {{ referenceMaxBytes | fileSize }}. Se guarda solo como referencia: no prueba que el dinero
+      llegó y no se puede cambiar después.
+    </p>
+    @if (referenceError(); as error) {
+      <p class="field__error" [id]="fieldId() + '-reference-error'">{{ error }}</p>
+    }
+    @if (reference(); as file) {
+      <p class="declare__file">
+        {{ file.name }} · {{ file.size | fileSize }}
+        <button type="button" class="declare__link" (click)="removeReference(referenceInput)">
+          Quitar
+        </button>
+      </p>
+    }
+  </div>
+
   <button type="submit" class="declare__button" [disabled]="sending()">{{ actionLabel() }}</button>
 </form>
 
@@ -69,6 +103,11 @@
       <strong>Bs {{ request.amount }}</strong> en
       {{ request.method === 'QR' ? 'QR' : 'efectivo' }} por el concepto «{{ conceptLabel() }}».
     </p>
+    @if (request.reference; as file) {
+      <p>
+        Con el comprobante <strong>{{ file.name }}</strong>, que queda solo como referencia.
+      </p>
+    }
     <p>
       La declaración no se edita ni se borra. La plataforma no recibe, retiene ni garantiza el
       dinero.

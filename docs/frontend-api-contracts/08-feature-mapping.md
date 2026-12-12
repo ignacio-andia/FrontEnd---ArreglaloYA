@@ -116,7 +116,7 @@ Los horarios de atención **no son reservas**: la agenda (#110) muestra además 
 | ----------------------------------- | ------ | ----------------------------------------------------- |
 | RF-39 Anticipo                      | ✅     | #101 (`ANTICIPO`): lo confirma el trabajador asignado |
 | RF-40, RF-42 Confirmaciones de pago | ✅     | #101. Pago conciliado (`reconciled`): la tarjeta del pago dice «Conciliado» |
-| RF-41 Constancias                   | 🟡     | #100. No hay subida de comprobantes                   |
+| RF-41 Constancias                   | ✅     | #100. Comprobante opcional al declarar (#101 multipart) y #135; se muestra en «Constancias» como referencia |
 | RF-43 Solo registro                 | ✅     | La plataforma no procesa dinero                       |
 
 ## 10. Calificaciones (RF-44 a RF-46)

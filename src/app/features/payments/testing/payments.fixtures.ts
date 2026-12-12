@@ -15,6 +15,7 @@ export function declaration(overrides: Partial<PaymentDeclaration> = {}): Paymen
     userId: 'client',
     method: 'QR',
     amount: '25.00',
+    hasReference: false,
     createdAt: '2026-11-21T14:00:00.000Z',
     ...overrides,
   };

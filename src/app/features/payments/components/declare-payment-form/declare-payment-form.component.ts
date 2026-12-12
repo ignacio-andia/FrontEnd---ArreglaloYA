@@ -12,10 +12,17 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { finalize } from 'rxjs';
 import { ConfirmDialogComponent } from '../../../../shared/components/confirm-dialog/confirm-dialog.component';
+import { FileSizePipe } from '../../../../shared/pipes/file-size.pipe';
 import { apiErrorMessages, apiErrorStatus } from '../../../../shared/utils/api-error-message';
 import { trimmedRequired } from '../../../../shared/validators/text.validators';
 import { OfferParty } from '../../../offers/models/offer.model';
-import { budgetAmount, normalizeBudgetAmount } from '../../../orders/validators/order.validators';
+import {
+  ORDER_IMAGE_ACCEPT,
+  ORDER_IMAGE_FORMATS,
+  ORDER_IMAGE_MAX_BYTES,
+  budgetAmount,
+  normalizeBudgetAmount,
+} from '../../../orders/validators/order.validators';
 import {
   CONCEPT_LABELS,
   DeclarationResult,
@@ -28,17 +35,19 @@ import {
 import { PaymentsApiService } from '../../services/payments-api.service';
 
 const SEND_ERROR = 'No se pudo registrar la declaración. Inténtelo de nuevo más tarde.';
+const REFERENCE_TYPES: readonly string[] = ORDER_IMAGE_FORMATS.map((format) => format.mimeType);
 /** Respuestas que indican que lo mostrado puede estar desactualizado. */
 const STALE_STATUSES: readonly number[] = [403, 404, 409];
 
 /**
  * «Confirmo que me pagaron» (trabajador) o «Ya pagué» (cliente) para un concepto, con
  * confirmación previa. El anticipo que confirma el trabajador es el monto esperado por el
- * backend y no se edita; en los demás casos se declara lo realmente pagado.
+ * backend y no se edita; en los demás casos se declara lo realmente pagado. Se puede adjuntar un
+ * comprobante (RF-41), que queda solo como referencia y no se cambia después.
  */
 @Component({
   selector: 'app-declare-payment-form',
-  imports: [ReactiveFormsModule, ConfirmDialogComponent],
+  imports: [ReactiveFormsModule, ConfirmDialogComponent, FileSizePipe],
   templateUrl: './declare-payment-form.component.html',
   styleUrl: './declare-payment-form.component.scss',
 })
@@ -77,6 +86,12 @@ export class DeclarePaymentFormComponent {
   protected readonly pending = signal<DeclarePaymentRequest | null>(null);
   protected readonly sending = signal(false);
 
+  protected readonly referenceAccept = ORDER_IMAGE_ACCEPT;
+  protected readonly referenceMaxBytes = ORDER_IMAGE_MAX_BYTES;
+  /** Comprobante elegido (opcional). */
+  protected readonly reference = signal<File | null>(null);
+  protected readonly referenceError = signal<string | null>(null);
+
   constructor() {
     effect(() => {
       const suggested = this.suggested();
@@ -105,14 +120,41 @@ export class DeclarePaymentFormComponent {
     return control.invalid && (control.touched || this.submitted());
   }
 
+  protected chooseReference(event: Event): void {
+    const input = event.target instanceof HTMLInputElement ? event.target : null;
+    const file = input?.files?.item(0) ?? null;
+    this.reference.set(null);
+    this.referenceError.set(null);
+    if (file === null) {
+      return;
+    }
+    if (!REFERENCE_TYPES.includes(file.type)) {
+      this.referenceError.set('El comprobante debe ser una imagen JPG, PNG o WebP.');
+    } else if (file.size > ORDER_IMAGE_MAX_BYTES) {
+      this.referenceError.set('El comprobante pesa más de 10 MB.');
+    } else {
+      this.reference.set(file);
+    }
+  }
+
+  protected removeReference(input: HTMLInputElement): void {
+    input.value = '';
+    this.reference.set(null);
+    this.referenceError.set(null);
+  }
+
   protected review(): void {
     this.submitted.set(true);
     this.failed.emit([]);
     const { amount, method } = this.form.getRawValue();
-    if (this.form.invalid || method === '') {
+    if (this.form.invalid || method === '' || this.referenceError() !== null) {
       return;
     }
-    this.pending.set({ amount: normalizeBudgetAmount(amount), method });
+    this.pending.set({
+      amount: normalizeBudgetAmount(amount),
+      method,
+      reference: this.reference(),
+    });
   }
 
   protected confirm(): void {

@@ -41,3 +41,25 @@
   color: var(--color-text-secondary);
   font-size: 0.875rem;
 }
+
+.receipt__reference {
+  display: grid;
+  gap: tokens.$space-1;
+  margin: tokens.$space-2 0 0;
+}
+
+.receipt__image {
+  --order-photo-fit: contain;
+
+  height: 12rem;
+  border: 1px solid var(--color-border);
+  border-radius: tokens.$radius-sm;
+}
+
+.receipts__notice {
+  padding: tokens.$space-2 tokens.$space-3;
+  border-left: 4px solid var(--color-control-border);
+  border-radius: tokens.$radius-sm;
+  background-color: var(--color-background);
+  font-size: 0.9375rem;
+}

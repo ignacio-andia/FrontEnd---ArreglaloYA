@@ -403,6 +403,99 @@ describe('PaymentsSectionComponent', () => {
     expect(content()).toContain('Declaración registrada');
   });
 
+  describe('receipt attached as a reference (RF-41)', () => {
+    async function attach(file: File): Promise<void> {
+      const picker = root().querySelector<HTMLInputElement>('#declare-anticipo-reference')!;
+      Object.defineProperty(picker, 'files', {
+        configurable: true,
+        value: { length: 1, item: () => file },
+      });
+      picker.dispatchEvent(new Event('change'));
+      await render();
+    }
+    const photo = (type = 'image/jpeg', size = 2048) =>
+      new File([new Uint8Array(size)], 'qr.jpg', { type });
+
+    it('sends the declaration with the receipt as multipart', async () => {
+      await open('CLIENTE');
+      await amount('25');
+      await attach(photo());
+      expect(content()).toContain('qr.jpg · 2,0 KB');
+      expect(content()).toContain('Se guarda solo como referencia');
+      await review(1);
+
+      expect(dialog()?.textContent).toContain('Con el comprobante qr.jpg');
+      await confirm();
+      const request = http.expectOne(declareUrl('ANTICIPO'));
+      const body = request.request.body as FormData;
+      expect(body).toBeInstanceOf(FormData);
+      expect(body.get('amount')).toBe('25');
+      expect(body.get('method')).toBe('QR');
+      expect((body.get('reference') as File).name).toBe('qr.jpg');
+      request.flush({ notice: '', payment: payment(), orderTransition: 'NO_APLICA' });
+      await render();
+      expect(content()).toContain('Declaración registrada.');
+    });
+
+    it('rejects a file that is not an image or is too large, and lets it be removed', async () => {
+      await open('CLIENTE');
+      await attach(photo('application/pdf'));
+      expect(content()).toContain('El comprobante debe ser una imagen JPG, PNG o WebP.');
+      await review(1);
+      expect(dialog()).toBeNull();
+
+      await attach(photo('image/png', 10 * 1024 * 1024 + 1));
+      expect(content()).toContain('El comprobante pesa más de 10 MB.');
+
+      await attach(photo('image/webp'));
+      expect(content()).not.toContain('El comprobante pesa más');
+      await click('.declare__file button');
+      expect(content()).not.toContain('qr.jpg');
+      await amount('25');
+      await review(1);
+      await confirm();
+      const request = http.expectOne(declareUrl('ANTICIPO'));
+      expect(request.request.body).toEqual({ amount: '25', method: 'QR' });
+      request.flush({ notice: '', payment: payment(), orderTransition: 'NO_APLICA' });
+      await render();
+    });
+
+    it('shows the receipt in the receipts with the notice of the backend', async () => {
+      const declared = declaration({ id: 'd9', hasReference: true });
+      await open(
+        'TRABAJADOR',
+        overview({
+          payments: [
+            payment({ paymentId: 'p1', declarations: [declared], comparison: 'SOLO_CLIENTE' }),
+          ],
+        }),
+        receipts({
+          payments: [{ concept: 'ANTICIPO', paymentId: 'p1', declaration: declared }],
+        }),
+      );
+
+      expect(content()).toContain('· con comprobante');
+      expect(content()).toContain('Comprobante adjunto (referencia)');
+      expect(content()).toContain('El comprobante adjunto es solo una referencia.');
+      const image = http.expectOne(
+        apiUrl('orders', ORDER_ID, 'payments', 'declarations', 'd9', 'reference'),
+      );
+      expect(image.request.responseType).toBe('blob');
+      image.flush(new Blob(['webp'], { type: 'image/webp' }));
+      await render();
+      expect(root().querySelector('.receipt__reference img')?.getAttribute('alt')).toBe(
+        'Comprobante adjunto por el cliente (Anticipo (25 %))',
+      );
+    });
+
+    it('does not show the reference notice without receipts', async () => {
+      await open('CLIENTE');
+
+      expect(content()).not.toContain('El comprobante adjunto es solo una referencia.');
+      expect(root().querySelector('.receipt__reference')).toBeNull();
+    });
+  });
+
   it('sends nothing when the confirmation is dismissed', async () => {
     await open('CLIENTE');
     await review();
