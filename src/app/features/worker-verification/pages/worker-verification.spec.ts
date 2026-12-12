@@ -88,6 +88,38 @@ describe('worker verification', () => {
       expect(view.router.url).toContain('estado=TODOS');
     });
 
+    it('RF-47: searches by name in every status and keeps the search in the URL', async () => {
+      await view.visit('/admin/trabajadores');
+      await filters();
+      (await listRequest()).flush(page([adminSummary()]));
+      await view.render();
+
+      await view.type('#workers-search', '  juan rojas ');
+      await press('Buscar');
+      const searched = await listRequest();
+      expect(searched.request.params.get('search')).toBe('juan rojas');
+      expect(searched.request.params.has('status')).toBe(false);
+      searched.flush(page([]));
+      await view.render();
+      expect(view.router.url).toContain('buscar=juan%20rojas');
+      expect(view.content()).toContain('No hay trabajadores que coincidan con «juan rojas».');
+      expect((view.element('#workers-status') as HTMLSelectElement).value).toBe('TODOS');
+
+      await view.type('#workers-status', 'PENDIENTE');
+      const pending = await listRequest();
+      expect(pending.request.params.get('status')).toBe('PENDIENTE');
+      expect(pending.request.params.get('search')).toBe('juan rojas');
+      pending.flush(page([]));
+      await view.render();
+
+      await press('Quitar búsqueda');
+      const cleared = await listRequest();
+      expect(cleared.request.params.has('search')).toBe(false);
+      cleared.flush(page([]));
+      await view.render();
+      expect(view.router.url).not.toContain('buscar');
+    });
+
     it.each([403, 500])('shows and retries a %i', async (status) => {
       await view.visit('/admin/trabajadores');
       await filters();
@@ -125,6 +157,25 @@ describe('worker verification', () => {
         expect(view.content()).toContain(text);
       }
       view.http.expectNone(apiUrl('worker-profile', 'admin', 'profiles', PROFILE_ID, 'documents'));
+    });
+
+    it('RF-47 A1: shows the work in progress before suspending', async () => {
+      await open(adminProfile('APROBADO', { activeWork: { orders: 2, offers: 1 } }));
+
+      expect(view.content()).toContain('Trabajo en curso: 2 pedidos asignados y 1 oferta vigente.');
+      expect(view.content()).toContain('sus ofertas quedan sin efecto');
+      expect(view.element('.offers__notice a')?.getAttribute('href')).toBe('/admin/pedidos');
+    });
+
+    it('RF-47 A1: says when there is no work in progress', async () => {
+      await open(adminProfile('APROBADO'));
+      expect(view.content()).toContain('No tiene pedidos asignados activos ni ofertas vigentes.');
+    });
+
+    it('RF-47 A1: hides the work in progress when the profile cannot be suspended', async () => {
+      await open(adminProfile('PENDIENTE', { activeWork: { orders: 1, offers: 0 } }));
+      expect(view.content()).not.toContain('Trabajo en curso');
+      expect(view.content()).not.toContain('No tiene pedidos asignados activos');
     });
 
     it('offers only the decisions the backend allows', async () => {
