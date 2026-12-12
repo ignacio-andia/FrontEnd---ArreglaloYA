@@ -50,6 +50,11 @@ export interface AdminWorkerProfile {
   history: AdminStatusHistoryEntry[];
   /** Decisiones que el backend permite desde el estado actual. */
   allowedDecisions: ProfileDecision[];
+  /**
+   * RF-47 A1: pedidos asignados activos (`orders`) y ofertas vigentes (`offers`), para verlos
+   * antes de suspender. `null` si el backend no pudo contarlos.
+   */
+  activeWork: { orders: number; offers: number } | null;
 }
 
 /** Filtros del listado. El perfil del propio administrador nunca aparece. */
@@ -57,7 +62,12 @@ export interface AdminWorkerProfilesQuery extends PageQuery {
   status?: WorkerProfileStatus;
   zoneId?: string;
   categoryId?: string;
+  /** RF-47: cada palabra en el nombre, el apellido o el correo. */
+  search?: string;
 }
+
+/** `@MaxLength(100)` de la búsqueda del listado. */
+export const WORKER_SEARCH_MAX_LENGTH = 100;
 
 /** Cuerpo de `PATCH …/status` (`ChangeWorkerProfileStatusDto`). */
 export interface ChangeProfileStatusRequest {
