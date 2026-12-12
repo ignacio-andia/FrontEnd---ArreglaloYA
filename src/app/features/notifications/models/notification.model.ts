@@ -5,12 +5,7 @@
 
 /** A qué tipo de recurso se refiere la notificación (enum `NotificationResourceType`). */
 export type NotificationResourceType =
-  | 'PERFIL_TRABAJADOR'
-  | 'SOLICITUD_CAMBIO_ZONA'
-  | 'PEDIDO'
-  | 'OFERTA'
-  | 'RECLAMO'
-  | 'PAGO';
+  'PERFIL_TRABAJADOR' | 'SOLICITUD_CAMBIO_ZONA' | 'PEDIDO' | 'OFERTA' | 'RECLAMO' | 'PAGO';
 
 /** Una notificación tal como la devuelve `GET /notifications`. */
 export interface AppNotification {
@@ -38,16 +33,24 @@ export interface NotificationsQuery {
 const ADMIN_CLAIM_TYPES: readonly string[] = ['RECLAMO_ASIGNADO', 'RECLAMO_VENCIDO'];
 
 /**
- * Ruta a la que lleva una notificación, o `null` si no tiene enlace. Por ahora solo los avisos de
- * reclamos para administradores; el resto se sigue leyendo en la bandeja.
+ * Ruta a la que lleva una notificación, o `null` si no tiene enlace. Por ahora los avisos de
+ * reclamos para administradores y el de un pedido modificado (RF-18), que lleva al trabajador al
+ * pedido para revisar los cambios; el resto se sigue leyendo en la bandeja.
  */
 export function notificationLink(notification: AppNotification): string | null {
-  if (
-    notification.resourceType === 'RECLAMO' &&
-    notification.resourceId !== null &&
-    ADMIN_CLAIM_TYPES.includes(notification.type)
-  ) {
+  if (notification.resourceId === null) {
+    return null;
+  }
+  if (notification.resourceType === 'RECLAMO' && ADMIN_CLAIM_TYPES.includes(notification.type)) {
     return `/admin/reclamos/${notification.resourceId}`;
   }
+  if (notification.resourceType === 'PEDIDO' && notification.type === 'PEDIDO_EDITADO') {
+    return `/trabajador/pedidos/${notification.resourceId}`;
+  }
   return null;
+}
+
+/** Texto del enlace de `notificationLink`. */
+export function notificationLinkLabel(notification: AppNotification): string {
+  return notification.resourceType === 'PEDIDO' ? 'Ver pedido' : 'Ver reclamo';
 }
