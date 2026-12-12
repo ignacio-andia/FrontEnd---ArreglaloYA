@@ -136,21 +136,16 @@ export class OrdersApiService {
     return this.http.delete<OwnerOrder>(apiUrl('orders', 'me', orderId, 'images', imageId));
   }
 
-  /** `GET /orders/admin`: solo administradores; registro mínimo, sin dirección ni fotos. */
-  listForAdmin({
-    status,
-    page,
-    limit,
-  }: AdminOrdersQuery): Observable<PaginatedResponse<AdminOrder>> {
+    /**
+   * `GET /orders/admin`: solo administradores; registro mínimo, sin dirección ni fotos. Solo se
+   * envían los filtros con valor.
+   */
+  listForAdmin(query: AdminOrdersQuery): Observable<PaginatedResponse<AdminOrder>> {
     let params = new HttpParams();
-    if (status !== undefined) {
-      params = params.set('status', status);
-    }
-    if (page !== undefined) {
-      params = params.set('page', page);
-    }
-    if (limit !== undefined) {
-      params = params.set('limit', limit);
+    for (const [key, value] of Object.entries(query)) {
+      if (value !== undefined && value !== null && value !== '') {
+        params = params.set(key, value);
+      }
     }
     return this.http.get<PaginatedResponse<AdminOrder>>(apiUrl('orders', 'admin'), { params });
   }
