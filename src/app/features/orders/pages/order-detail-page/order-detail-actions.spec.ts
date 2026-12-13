@@ -120,7 +120,7 @@ describe('OrderDetailPageComponent (acciones)', () => {
     expect(editLink()).toBeNull();
     expect(cancelButton()).toBeNull();
     expect(text()).toContain('Venció el');
-    expect(text()).toContain('Se cumplió el plazo de 7 días');
+    expect(text()).toContain('Se cumplió el plazo de publicación');
   });
 
   it('RF-35: offers to publish an expired order again with its category, zone and budget', async () => {
