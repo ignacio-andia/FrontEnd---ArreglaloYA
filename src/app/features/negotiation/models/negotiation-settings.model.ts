@@ -1,6 +1,7 @@
 /**
- * Parámetros de negociación (RF-23): vigencia de las ofertas y máximo de rondas. Contratos #126
- * a #128 (`docs/frontend-api-contracts/12-negotiation.md`).
+ * Parámetros de negociación (RF-23): vigencia de las ofertas y máximo de rondas; y días que un
+ * pedido sigue publicado antes de vencer (RF-35). Contratos #126 a #128
+ * (`docs/frontend-api-contracts/12-negotiation.md`).
  */
 
 /** Versión vigente que puede consultar cualquier usuario con sesión (`NegotiationRulesView`). */
@@ -10,6 +11,8 @@ export interface NegotiationRules {
   offerValidityHours: number;
   /** Rondas de una negociación: la propuesta y las contraofertas. */
   maxRounds: number;
+  /** RF-35: días que un pedido sigue publicado antes de vencer. */
+  orderValidityDays: number;
 }
 
 /** Una versión de los parámetros (`NegotiationSettingsView`). */
@@ -30,7 +33,7 @@ export interface NegotiationSettingsOverview {
 /** Cuerpo de `PUT /admin/negotiation-settings` (`UpdateNegotiationSettingsDto`). */
 export type UpdateNegotiationSettingsRequest = Pick<
   NegotiationRules,
-  'offerValidityHours' | 'maxRounds'
+  'offerValidityHours' | 'maxRounds' | 'orderValidityDays'
 >;
 
 /** Límites de cada campo, iguales a los del DTO y a los `CHECK` de la BD. */
@@ -39,4 +42,5 @@ export const NEGOTIATION_LIMITS: Readonly<
 > = {
   offerValidityHours: { min: 1, max: 168 },
   maxRounds: { min: 1, max: 10 },
+  orderValidityDays: { min: 1, max: 30 },
 };

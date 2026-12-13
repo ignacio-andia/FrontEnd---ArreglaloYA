@@ -42,9 +42,9 @@ const field = (name: SettingsField) =>
 
 /**
  * Parámetros de negociación (`/admin/negociacion`, RF-23): vigencia de las ofertas y máximo de
- * rondas. Cada vez que se guardan se crea una versión nueva; las ofertas y los presupuestos
- * adicionales ya creados conservan los valores con los que se crearon. El cambio queda en la
- * bitácora.
+ * rondas; y días que un pedido sigue publicado antes de vencer (RF-35). Cada vez que se guardan
+ * se crea una versión nueva; las ofertas, los presupuestos adicionales y los pedidos ya creados
+ * conservan los valores con los que se crearon. El cambio queda en la bitácora.
  */
 @Component({
   selector: 'app-negotiation-settings-page',
@@ -64,6 +64,7 @@ export class NegotiationSettingsPageComponent {
   protected readonly form = new FormGroup({
     offerValidityHours: field('offerValidityHours'),
     maxRounds: field('maxRounds'),
+    orderValidityDays: field('orderValidityDays'),
   });
 
   protected readonly settings = rxResource({
@@ -136,6 +137,7 @@ export class NegotiationSettingsPageComponent {
       .updateSettings({
         offerValidityHours: Number(values.offerValidityHours),
         maxRounds: Number(values.maxRounds),
+        orderValidityDays: Number(values.orderValidityDays),
       })
       .pipe(
         finalize(() => this.saving.set(false)),
@@ -172,5 +174,9 @@ export class NegotiationSettingsPageComponent {
 }
 
 function pickValues(settings: NegotiationSettings): UpdateNegotiationSettingsRequest {
-  return { offerValidityHours: settings.offerValidityHours, maxRounds: settings.maxRounds };
+  return {
+    offerValidityHours: settings.offerValidityHours,
+    maxRounds: settings.maxRounds,
+    orderValidityDays: settings.orderValidityDays,
+  };
 }

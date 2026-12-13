@@ -193,7 +193,7 @@ export class PublishOrderPageComponent {
    * RF-35 (criterio 2): «Publicar de nuevo» desde un pedido vencido llega con
    * `?desde=&categoria=&zona=&presupuesto=`. Solo se copian esos tres datos: el pedido vencido
    * ya no conserva la descripción, la dirección ni las fotos (adenda v1.1 §2.1). Se publica un
-   * pedido nuevo, con su propio plazo de 7 días.
+   * pedido nuevo, con su propio plazo: los días que configura el administrador.
    */
   protected readonly republishing = signal(false);
 
