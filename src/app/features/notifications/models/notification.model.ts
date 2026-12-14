@@ -29,28 +29,66 @@ export interface NotificationsQuery {
   limit?: number;
 }
 
-/** Tipos que se refieren a un reclamo que gestiona un administrador (RN-9 y RN-10). */
-const ADMIN_CLAIM_TYPES: readonly string[] = ['RECLAMO_ASIGNADO', 'RECLAMO_VENCIDO'];
+/** Área de la aplicación donde se lee la bandeja (es la misma página en las tres). */
+export type NotificationArea = 'cliente' | 'trabajador' | 'admin';
 
-/**
- * Ruta a la que lleva una notificación, o `null` si no tiene enlace. Por ahora los avisos de
- * reclamos para administradores y el de un pedido modificado (RF-18), que lleva al trabajador al
- * pedido para revisar los cambios; el resto se sigue leyendo en la bandeja.
- */
-export function notificationLink(notification: AppNotification): string | null {
-  if (notification.resourceId === null) {
-    return null;
+/** Enlace de una notificación: adónde lleva y con qué texto. */
+export interface NotificationLink {
+  path: string;
+  label: string;
+}
+
+/** Avisos de reclamos para administradores (RN-9, RN-10 y RF-38): llevan al reclamo. */
+const ADMIN_CLAIM_TYPES: readonly string[] = [
+  'RECLAMO_ASIGNADO',
+  'RECLAMO_VENCIDO',
+  'RECLAMO_INFO_RESPONDIDA',
+];
+
+/** El área según la ruta (`cliente/notificaciones`, `/trabajador/...`, `/admin/...`). */
+export function areaOf(path: string): NotificationArea | null {
+  const first = path.split(/[/?#]/).find((part) => part !== '');
+  return first === 'cliente' || first === 'trabajador' || first === 'admin' ? first : null;
+}
+
+/** El pedido en cada área: seguimiento del cliente o trabajo asignado del trabajador. */
+function orderPath(area: NotificationArea | null, orderId: string): string | null {
+  if (area === 'cliente') {
+    return `/cliente/mis-pedidos/${orderId}/seguimiento`;
   }
-  if (notification.resourceType === 'RECLAMO' && ADMIN_CLAIM_TYPES.includes(notification.type)) {
-    return `/admin/reclamos/${notification.resourceId}`;
-  }
-  if (notification.resourceType === 'PEDIDO' && notification.type === 'PEDIDO_EDITADO') {
-    return `/trabajador/pedidos/${notification.resourceId}`;
+  if (area === 'trabajador') {
+    return `/trabajador/trabajos/${orderId}`;
   }
   return null;
 }
 
-/** Texto del enlace de `notificationLink`. */
-export function notificationLinkLabel(notification: AppNotification): string {
-  return notification.resourceType === 'PEDIDO' ? 'Ver pedido' : 'Ver reclamo';
+/**
+ * Adónde lleva una notificación, o `null` si se lee solo en la bandeja:
+ * - Reclamo asignado, vencido o respondido (administrador): al reclamo.
+ * - Pedido modificado (RF-18): el trabajador revisa los cambios del pedido.
+ * - Pedido de más información (RF-38): al pedido de la parte, donde responde.
+ * - Advertencia por inasistencia (RF-36): al trabajo, solo en el área del trabajador.
+ */
+export function notificationLink(
+  notification: AppNotification,
+  area: NotificationArea | null,
+): NotificationLink | null {
+  const { type, resourceType, resourceId } = notification;
+  if (resourceId === null) {
+    return null;
+  }
+  if (resourceType === 'RECLAMO' && ADMIN_CLAIM_TYPES.includes(type)) {
+    return { path: `/admin/reclamos/${resourceId}`, label: 'Ver reclamo' };
+  }
+  if (resourceType === 'PEDIDO' && type === 'PEDIDO_EDITADO') {
+    return { path: `/trabajador/pedidos/${resourceId}`, label: 'Ver pedido' };
+  }
+  if (resourceType === 'PEDIDO' && type === 'RECLAMO_INFO_SOLICITADA') {
+    const path = orderPath(area, resourceId);
+    return path === null ? null : { path, label: 'Responder' };
+  }
+  if (resourceType === 'PEDIDO' && type === 'INASISTENCIA_MEDIDA' && area === 'trabajador') {
+    return { path: `/trabajador/trabajos/${resourceId}`, label: 'Ver el trabajo' };
+  }
+  return null;
 }

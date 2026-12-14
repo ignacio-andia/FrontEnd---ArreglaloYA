@@ -224,4 +224,16 @@ describe('worker search and public profile', () => {
   it('labels a rating with its count', () => {
     expect(ratingLabel({ average: 5, count: 1 })).toBe('5 de 5 (1 calificación)');
   });
+
+  it('shows the confirmed no-shows next to the rating without changing it (RF-36)', () => {
+    expect(ratingLabel({ average: 4.5, count: 2, confirmedNoShows: 1 })).toBe(
+      '4,5 de 5 (2 calificaciones) · 1 inasistencia confirmada',
+    );
+    expect(ratingLabel({ average: null, count: 0, confirmedNoShows: 2 })).toBe(
+      'Sin calificaciones todavía · 2 inasistencias confirmadas',
+    );
+    expect(ratingLabel({ average: 4, count: 3, confirmedNoShows: 0 })).toBe(
+      '4 de 5 (3 calificaciones)',
+    );
+  });
 });
