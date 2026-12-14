@@ -20,6 +20,10 @@ const PERSON = {
   schedules: [{ dayOfWeek: 'LUNES' as const, startTime: '08:00', endTime: '12:00' }],
   photoUpdatedAt: null as string | null,
 };
+const REVIEW = {
+  title: 'Perfil revisado por el equipo',
+  detail: 'Antes de publicarlo, el equipo revisó este perfil.',
+};
 const result: WorkerSearchResult = {
   ...PERSON,
   rating: { average: null, count: 0 },
@@ -30,7 +34,7 @@ const searchPage = (data: WorkerSearchResult[], message: string | null = null, t
   message,
 });
 const profile = (overrides: Partial<PublicWorkerProfile> = {}): PublicWorkerProfile => ({
-  profile: PERSON,
+  profile: { ...PERSON, review: REVIEW },
   rating: { average: null, count: 0, message: 'Este trabajador aún no tiene calificaciones.' },
   recentOpinions: [],
   ...overrides,
@@ -183,7 +187,12 @@ describe('worker search and public profile', () => {
       await view.answer(
         path,
         profile({
-          profile: { ...PERSON, schedules: [], photoUpdatedAt: '2026-12-12T15:00:00.000Z' },
+          profile: {
+            ...PERSON,
+            review: REVIEW,
+            schedules: [],
+            photoUpdatedAt: '2026-12-12T15:00:00.000Z',
+          },
         }),
       );
 
@@ -193,6 +202,15 @@ describe('worker search and public profile', () => {
       );
       expect(photo?.getAttribute('alt')).toBe('Foto de Tomás Rojas');
       expect(view.content()).toContain('No registró horarios de atención.');
+    });
+
+    it('RF-12: says the team reviewed the profile and what was reviewed', async () => {
+      await view.visit(`/trabajadores/${WORKER_ID}`);
+      await view.answer(path, profile());
+
+      expect(view.text('#worker-review-title')).toContain('Perfil revisado por el equipo');
+      expect(view.text('.profile__review .profile__text')).toBe(REVIEW.detail);
+      expect(view.content()).not.toMatch(/certificad|garantizad/i);
     });
 
     it('explains that a profile that is not approved is unavailable', async () => {

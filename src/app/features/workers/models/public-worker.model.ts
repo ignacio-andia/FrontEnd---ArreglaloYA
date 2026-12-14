@@ -38,6 +38,15 @@ export function workerPhotoUrl(
   return `${apiUrl('workers', worker.workerId, 'photo')}?v=${encodeURIComponent(worker.photoUpdatedAt)}`;
 }
 
+feature/gonzalo-manjon-perfil-revisado
+/** RF-12: qué revisó el equipo antes de publicar el perfil. No incluye documentos. */
+export interface ProfileReview {
+  title: string;
+  detail: string;
+}
+
+/** Promedio y cantidad de calificaciones visibles; `average` es `null` si no hay ninguna. */
+ main
 export interface RatingSummary {
   average: number | null;
   count: number;
@@ -74,7 +83,8 @@ export interface PublicOpinion {
 
 /** Respuesta de `GET /workers/:workerId/public-profile` (`PublicWorkerProfileView`). */
 export interface PublicWorkerProfile {
-  profile: PublicWorker;
+  /** La indicación de RF-12 solo llega al ver el perfil, no en la búsqueda. */
+  profile: PublicWorker & { review: ProfileReview };
   rating: RatingSummary & { message: string | null };
   /** Hasta 5; el resto se pide paginado. */
   recentOpinions: PublicOpinion[];
