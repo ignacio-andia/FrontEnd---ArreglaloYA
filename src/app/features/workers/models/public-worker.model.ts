@@ -38,7 +38,7 @@ export function workerPhotoUrl(
   return `${apiUrl('workers', worker.workerId, 'photo')}?v=${encodeURIComponent(worker.photoUpdatedAt)}`;
 }
 
-feature/gonzalo-manjon-perfil-revisado
+
 /** RF-12: qué revisó el equipo antes de publicar el perfil. No incluye documentos. */
 export interface ProfileReview {
   title: string;
@@ -46,7 +46,7 @@ export interface ProfileReview {
 }
 
 /** Promedio y cantidad de calificaciones visibles; `average` es `null` si no hay ninguna. */
- main
+
 export interface RatingSummary {
   average: number | null;
   count: number;
