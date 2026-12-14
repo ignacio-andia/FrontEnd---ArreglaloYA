@@ -38,7 +38,6 @@ export function workerPhotoUrl(
   return `${apiUrl('workers', worker.workerId, 'photo')}?v=${encodeURIComponent(worker.photoUpdatedAt)}`;
 }
 
-
 /** RF-12: qué revisó el equipo antes de publicar el perfil. No incluye documentos. */
 export interface ProfileReview {
   title: string;
@@ -46,7 +45,6 @@ export interface ProfileReview {
 }
 
 /** Promedio y cantidad de calificaciones visibles; `average` es `null` si no hay ninguna. */
-
 export interface RatingSummary {
   average: number | null;
   count: number;
