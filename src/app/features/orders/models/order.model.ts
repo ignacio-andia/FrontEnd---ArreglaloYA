@@ -216,7 +216,7 @@ export const ORDER_STATUS_DESCRIPTIONS: Readonly<Record<OrderStatus, string>> = 
   EN_RECLAMO: 'Hay un reclamo en curso sobre este pedido.',
   CERRADO: 'El pedido está cerrado.',
   SIN_ACUERDO: 'El pedido terminó sin acuerdo.',
-  VENCIDO: 'Se cumplió el plazo de 7 días y el pedido ya no se puede modificar ni cancelar.',
+  VENCIDO: 'Se cumplió el plazo de publicación y el pedido ya no se puede modificar ni cancelar.',
   CANCELADO: 'El pedido está cancelado y ya no recibe ofertas.',
 };
 

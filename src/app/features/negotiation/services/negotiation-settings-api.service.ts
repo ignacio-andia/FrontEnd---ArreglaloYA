@@ -31,6 +31,7 @@ export class NegotiationSettingsApiService {
     return this.http.put<NegotiationSettingsOverview>(this.adminUrl(), {
       offerValidityHours: body.offerValidityHours,
       maxRounds: body.maxRounds,
+      orderValidityDays: body.orderValidityDays,
     });
   }
 

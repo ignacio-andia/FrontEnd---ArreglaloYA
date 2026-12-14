@@ -1,10 +1,10 @@
 <section class="offers" aria-labelledby="negotiation-title">
   <h1 id="negotiation-title" class="offers__title">Parámetros de negociación</h1>
   <p class="offers__intro">
-    Definen cuánto dura una oferta y cuántas rondas tiene una negociación, también la de un
-    presupuesto adicional. Al guardar se crea una versión nueva: las ofertas y los presupuestos
-    adicionales ya creados conservan los valores con los que se crearon, y el cambio queda
-    registrado en la bitácora.
+    Definen cuánto dura una oferta, cuántas rondas tiene una negociación (también la de un
+    presupuesto adicional) y cuántos días sigue publicado un pedido antes de vencer. Al guardar se
+    crea una versión nueva: las ofertas, los presupuestos adicionales y los pedidos ya creados
+    conservan los valores con los que se crearon, y el cambio queda registrado en la bitácora.
   </p>
 
   @if (settings.isLoading() && !settings.hasValue()) {
@@ -71,6 +71,31 @@
             <p id="negotiation-maxRounds-error" class="field__error">{{ message }}</p>
           }
         </div>
+        <div class="field">
+          <label class="field__label" for="negotiation-orderValidityDays"
+            >Vigencia de los pedidos (días)</label
+          >
+          <input
+            id="negotiation-orderValidityDays"
+            class="field__input"
+            type="number"
+            inputmode="numeric"
+            [min]="limits.orderValidityDays.min"
+            [max]="limits.orderValidityDays.max"
+            step="1"
+            formControlName="orderValidityDays"
+            required
+            [attr.aria-invalid]="errorFor('orderValidityDays') ? 'true' : null"
+            [attr.aria-describedby]="describedBy('orderValidityDays')"
+          />
+          <p id="negotiation-orderValidityDays-hint" class="field__hint">
+            Entre 1 y 30. Si no hay acuerdo en ese plazo, el pedido vence y se avisa al cliente.
+            Solo cambia el plazo de los pedidos que se publiquen después.
+          </p>
+          @if (errorFor('orderValidityDays'); as message) {
+            <p id="negotiation-orderValidityDays-error" class="field__error">{{ message }}</p>
+          }
+        </div>
       </div>
 
       @if (saveErrors().length > 0) {
@@ -82,8 +107,8 @@
       }
       @if (savedVersion(); as version) {
         <p id="negotiation-saved" class="form-notice" role="status" tabindex="-1">
-          Se guardó la versión {{ version }}. Las ofertas y los presupuestos adicionales nuevos la
-          usarán.
+          Se guardó la versión {{ version }}. Las ofertas, los presupuestos adicionales y los
+          pedidos nuevos la usarán.
         </p>
       }
 
@@ -106,6 +131,7 @@
               <th scope="col">Versión</th>
               <th scope="col">Vigencia</th>
               <th scope="col">Rondas</th>
+              <th scope="col">Pedidos</th>
               <th scope="col">Autor</th>
               <th scope="col">Fecha</th>
             </tr>
@@ -116,6 +142,10 @@
                 <th scope="row">{{ version.version }}</th>
                 <td>{{ version.offerValidityHours }} h</td>
                 <td>{{ version.maxRounds }}</td>
+                <td>
+                  {{ version.orderValidityDays }}
+                  {{ version.orderValidityDays === 1 ? 'día' : 'días' }}
+                </td>
                 <td>
                   @if (version.createdBy; as author) {
                     {{ author.firstName }} {{ author.lastName }}

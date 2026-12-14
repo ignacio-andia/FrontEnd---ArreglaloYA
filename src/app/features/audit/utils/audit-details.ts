@@ -36,6 +36,7 @@ const SETTINGS_LABELS: Readonly<Record<string, string>> = {
   availabilityHoursTarget: 'Horas libres para el 100 %',
   offerValidityHours: 'Vigencia de las ofertas (horas)',
   maxRounds: 'Máximo de rondas',
+  orderValidityDays: 'Vigencia de los pedidos (días)',
 };
 
 const CAUSE_LABELS: Readonly<Record<string, string>> = {
