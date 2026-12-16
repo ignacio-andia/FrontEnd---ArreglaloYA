@@ -7,7 +7,11 @@ import { apiUrl } from '../../../core/http/api-url';
 import { apiErrorInterceptor } from '../../../core/interceptors/api-error.interceptor';
 import { authInterceptor } from '../../../core/interceptors/auth.interceptor';
 import { NormalizedApiError } from '../../../core/models/api-error.model';
-import { CreateWorkerProfileRequest, WorkerEligibility } from '../models/worker-profile.model';
+import {
+  CreateWorkerProfileRequest,
+  ServiceInactivity,
+  WorkerEligibility,
+} from '../models/worker-profile.model';
 import { CATEGORIES, ZONE, userWithRoles, workerProfile } from '../testing/worker-profile.fixtures';
 import { WorkerProfileApiService } from './worker-profile-api.service';
 
@@ -191,5 +195,25 @@ describe('WorkerProfileApiService', () => {
     req.flush(eligibility);
 
     expect(await result).toEqual(eligibility);
+  });
+
+  it('reads the service inactivity indicator of the authenticated worker (examen final SI1)', async () => {
+    const inactivity: ServiceInactivity = {
+      windowDays: 30,
+      since: '2026-11-15T18:00:00.000Z',
+      zone: { id: ZONE.id, name: ZONE.name },
+      services: [],
+      totalServices: 0,
+      inactiveCount: 0,
+      message: 'Aún no registró especialidades.',
+    };
+    const result = firstValueFrom(service.getServiceInactivity());
+
+    const req = httpTesting.expectOne(apiUrl('worker-profile', 'me', 'service-inactivity'));
+    expect(req.request.method).toBe('GET');
+    expect(req.request.headers.get('Authorization')).toBe('Bearer jwt-token');
+    req.flush(inactivity);
+
+    expect(await result).toEqual(inactivity);
   });
 });

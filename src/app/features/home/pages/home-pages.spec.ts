@@ -127,4 +127,47 @@ describe('home pages', () => {
     expect(element.textContent).toContain('Su perfil de trabajador tiene observaciones.');
     expect(element.textContent).toContain('Motivo: Suba una foto legible');
   });
+
+  it('shows the service inactivity indicator to an approved worker (examen final SI1)', async () => {
+    signIn(['TRABAJADOR']);
+    const { element, settle } = render(WorkerHomePageComponent);
+
+    (await expectUrl(apiUrl('worker-profile', 'me', 'eligibility'))).flush({
+      eligible: true,
+      status: 'APROBADO',
+      message: 'Su perfil de trabajador está aprobado.',
+      reason: null,
+      pendingZoneChangeRequest: null,
+      canTakeNewWork: true,
+    });
+    // Con el perfil aprobado se crea la tarjeta y pide sus datos; no se espera whenStable
+    // antes de responder porque esa petición queda pendiente.
+    (await expectUrl(apiUrl('worker-profile', 'me', 'service-inactivity'))).flush({
+      windowDays: 30,
+      since: '2026-11-15T18:00:00.000Z',
+      zone: { id: 'zone', name: 'Zona Norte' },
+      services: [
+        {
+          categoryId: 'cat',
+          categoryName: 'Electricidad',
+          categoryActive: true,
+          requestsInWindow: 0,
+          lastRequestAt: null,
+          daysWithoutRequests: null,
+          inactive: true,
+          message: 'Todavía no recibió solicitudes en su zona.',
+        },
+      ],
+      totalServices: 1,
+      inactiveCount: 1,
+      message: 'Su servicio no recibió solicitudes en los últimos 30 días.',
+    });
+    await settle();
+
+    expect(element.textContent).toContain('Actividad de sus servicios');
+    expect(element.textContent).toContain(
+      'Su servicio no recibió solicitudes en los últimos 30 días.',
+    );
+    expect(element.textContent).toContain('Electricidad');
+  });
 });
