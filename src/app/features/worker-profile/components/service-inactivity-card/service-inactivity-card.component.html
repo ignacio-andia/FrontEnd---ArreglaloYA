@@ -1,0 +1,53 @@
+<section class="inactivity" aria-labelledby="service-inactivity-title">
+  <h2 id="service-inactivity-title" class="inactivity__title">Actividad de sus servicios</h2>
+
+  @if (activity.isLoading()) {
+    <app-loading-state message="Consultando la actividad de sus servicios…" />
+  } @else if (errorMessage(); as message) {
+    <app-error-alert [message]="message" (retry)="activity.reload()" />
+  } @else if (activity.hasValue()) {
+    @let current = activity.value();
+    <div
+      class="inactivity__summary"
+      [class.inactivity__summary--warning]="current.inactiveCount > 0"
+      [attr.role]="current.inactiveCount > 0 ? 'alert' : null"
+    >
+      <p class="inactivity__message">{{ current.message }}</p>
+      <p class="inactivity__scope">
+        Zona {{ current.zone.name }}. Se cuentan los pedidos publicados desde el
+        {{ current.since | date: 'dd/MM/yyyy' : timezone }}.
+      </p>
+    </div>
+
+    @if (current.totalServices === 0) {
+      <p>
+        <a routerLink="/trabajador/perfil">Agregar especialidades en «Mi perfil»</a>
+      </p>
+    } @else {
+      <ul class="inactivity__list">
+        @for (service of current.services; track service.categoryId) {
+          <li class="inactivity__item" [class.inactivity__item--inactive]="service.inactive">
+            <div class="inactivity__head">
+              <span class="inactivity__name">{{ service.categoryName }}</span>
+              <span class="inactivity__badge">
+                {{ service.inactive ? 'Sin solicitudes' : 'Con solicitudes' }}
+              </span>
+            </div>
+            <p>{{ service.message }}</p>
+            @if (service.lastRequestAt) {
+              <p class="inactivity__date">
+                Última solicitud: {{ service.lastRequestAt | date: 'dd/MM/yyyy' : timezone }}
+              </p>
+            }
+          </li>
+        }
+      </ul>
+      @if (current.inactiveCount > 0) {
+        <p class="inactivity__hint">
+          Revise sus especialidades y horarios en
+          <a routerLink="/trabajador/perfil">«Mi perfil»</a>.
+        </p>
+      }
+    }
+  }
+</section>

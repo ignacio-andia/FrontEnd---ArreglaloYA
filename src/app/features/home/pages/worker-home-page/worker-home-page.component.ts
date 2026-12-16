@@ -7,6 +7,7 @@ import { ErrorAlertComponent } from '../../../../shared/components/error-alert/e
 import { LoadingStateComponent } from '../../../../shared/components/loading-state/loading-state.component';
 import { apiErrorMessages } from '../../../../shared/utils/api-error-message';
 import { DISPLAY_TIMEZONE } from '../../../../shared/utils/display-timezone';
+import { ServiceInactivityCardComponent } from '../../../worker-profile/components/service-inactivity-card/service-inactivity-card.component';
 import { WorkerProfileApiService } from '../../../worker-profile/services/worker-profile-api.service';
 
 const ELIGIBILITY_ERROR = 'No se pudo consultar el estado de su perfil de trabajador.';
@@ -14,10 +15,17 @@ const ELIGIBILITY_ERROR = 'No se pudo consultar el estado de su perfil de trabaj
 /**
  * Inicio del área de trabajador: elegibilidad efectiva (`GET /worker-profile/me/eligibility`) y
  * accesos. También es el destino de approvedWorkerGuard cuando el perfil no es elegible.
+ * Con el perfil aprobado muestra el indicador de inactividad de sus servicios (examen final SI1).
  */
 @Component({
   selector: 'app-worker-home-page',
-  imports: [DatePipe, ActionCardComponent, ErrorAlertComponent, LoadingStateComponent],
+  imports: [
+    DatePipe,
+    ActionCardComponent,
+    ErrorAlertComponent,
+    LoadingStateComponent,
+    ServiceInactivityCardComponent,
+  ],
   templateUrl: './worker-home-page.component.html',
   styleUrls: ['../../home-page.scss', './worker-home-page.component.scss'],
 })

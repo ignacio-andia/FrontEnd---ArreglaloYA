@@ -33,6 +33,10 @@
     }
   </section>
 
+  @if (eligibility.hasValue() && eligibility.value().status === 'APROBADO') {
+    <app-service-inactivity-card />
+  }
+
   <section class="home__section" aria-labelledby="worker-home-actions-title">
     <h2 id="worker-home-actions-title" class="home__subtitle">Accesos rápidos</h2>
     <ul class="home__grid">
