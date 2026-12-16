@@ -11,6 +11,7 @@ import {
   ReceivedOffer,
   WhatsAppContact,
 } from '../models/offer.model';
+import { OfferPriceComparison } from '../models/offer-price.model';
 
 /** Máximo de `limit` que admite el backend. */
 const MAX_PAGE_SIZE = 50;
@@ -136,6 +137,18 @@ export class OffersApiService {
   /** `GET /offers/me/:offerId/whatsapp`: contacto del cliente, para el trabajador. */
   getClientContact(offerId: string): Observable<WhatsAppContact> {
     return this.http.get<WhatsAppContact>(apiUrl('offers', 'me', offerId, 'whatsapp'));
+  }
+
+  /** `GET /offers/received/:offerId/price-comparison`: precio frente al promedio, para el cliente. */
+  getReceivedPriceComparison(offerId: string): Observable<OfferPriceComparison> {
+    return this.http.get<OfferPriceComparison>(
+      apiUrl('offers', 'received', offerId, 'price-comparison'),
+    );
+  }
+
+  /** `GET /offers/me/:offerId/price-comparison`: precio frente al promedio, para el trabajador. */
+  getOwnPriceComparison(offerId: string): Observable<OfferPriceComparison> {
+    return this.http.get<OfferPriceComparison>(apiUrl('offers', 'me', offerId, 'price-comparison'));
   }
 }
 
