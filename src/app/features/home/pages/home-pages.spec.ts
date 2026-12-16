@@ -74,10 +74,27 @@ describe('home pages', () => {
     }));
 
     (await expectUrl(apiUrl('catalogs', 'categories'))).flush(categories);
+    (await expectUrl(apiUrl('services', 'trending'))).flush([]);
     await settle();
 
     expect(element.querySelectorAll('app-category-card')).toHaveLength(6);
     expect(element.querySelector('a[href="/cliente/publicar-pedido"]')).not.toBeNull();
+  });
+
+  it('shows the trending services in order with their request count', async () => {
+    const { element, settle } = render(PublicHomePageComponent);
+
+    (await expectUrl(apiUrl('catalogs', 'categories'))).flush([]);
+    (await expectUrl(apiUrl('services', 'trending'))).flush([
+      { categoryId: 'a', name: 'Plomería', requests: 4 },
+      { categoryId: 'b', name: 'Electricidad', requests: 1 },
+    ]);
+    await settle();
+
+    const items = Array.from(element.querySelectorAll('.trending__item'), (item) =>
+      item.textContent?.replace(/\s+/g, ' ').trim(),
+    );
+    expect(items).toEqual(['1Plomería 4 solicitudes', '2Electricidad 1 solicitud']);
   });
 
   it('lists the recent orders of the client with a link to each detail', async () => {

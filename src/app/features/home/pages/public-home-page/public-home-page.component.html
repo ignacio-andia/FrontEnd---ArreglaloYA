@@ -13,6 +13,32 @@
     </div>
   </section>
 
+  <section class="home__section" aria-labelledby="home-trending-title">
+    <h2 id="home-trending-title" class="home__subtitle">Servicios en tendencia</h2>
+    <p class="trending__intro">Los más solicitados en los últimos 7 días.</p>
+    @if (trending.isLoading()) {
+      <app-loading-state message="Cargando tendencias…" />
+    } @else if (trendingError(); as message) {
+      <app-error-alert [message]="message" (retry)="trending.reload()" />
+    } @else if (trending.hasValue()) {
+      @if (trending.value().length === 0) {
+        <app-empty-state heading="Todavía no hay solicitudes en los últimos 7 días." />
+      } @else {
+        <ol class="home__grid home__grid--three">
+          @for (service of trending.value(); track service.categoryId) {
+            <li class="trending__item">
+              <span class="trending__rank">{{ $index + 1 }}</span>
+              <h3 class="trending__name">{{ service.name }}</h3>
+              <p class="trending__count">
+                {{ service.requests }} {{ service.requests === 1 ? 'solicitud' : 'solicitudes' }}
+              </p>
+            </li>
+          }
+        </ol>
+      }
+    }
+  </section>
+
   <section class="home__section" aria-labelledby="home-categories-title">
     <h2 id="home-categories-title" class="home__subtitle">Categorías de servicios</h2>
     @if (categories.isLoading()) {
