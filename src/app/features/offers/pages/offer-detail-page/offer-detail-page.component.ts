@@ -24,6 +24,7 @@ import {
   OfferActionResult,
   OfferActionsComponent,
 } from '../../components/offer-actions/offer-actions.component';
+import { OfferPriceComparisonComponent } from '../../components/offer-price-comparison/offer-price-comparison.component';
 import { OfferStatusBadgeComponent } from '../../components/offer-status-badge/offer-status-badge.component';
 import { WhatsappContactComponent } from '../../components/whatsapp-contact/whatsapp-contact.component';
 import {
@@ -55,6 +56,7 @@ type Detail = OfferDetail & Partial<Pick<ReceivedOffer, 'worker'>>;
     LoadingStateComponent,
     NegotiationTimelineComponent,
     OfferActionsComponent,
+    OfferPriceComparisonComponent,
     OfferStatusBadgeComponent,
     WhatsappContactComponent,
   ],
