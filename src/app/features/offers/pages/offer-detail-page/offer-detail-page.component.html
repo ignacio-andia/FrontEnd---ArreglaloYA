@@ -34,6 +34,8 @@
       </div>
     </header>
 
+    <app-offer-price-comparison [offerId]="current.id" [viewer]="party" />
+
     <p class="offers__notice" [class.offers__notice--waiting]="waiting()">{{ turnMessage() }}</p>
 
     @if (justCreated && !success()) {
