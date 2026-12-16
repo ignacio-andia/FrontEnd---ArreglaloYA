@@ -5,6 +5,7 @@ import { apiUrl } from '../../../core/http/api-url';
 import {
   CreateWorkerProfileRequest,
   ScheduleItemRequest,
+  ServiceInactivity,
   UpdateWorkerProfileRequest,
   WorkerEligibility,
   WorkerPhotoResponse,
@@ -94,6 +95,14 @@ export class WorkerProfileApiService {
   /** `GET /worker-profile/me/eligibility` (rol TRABAJADOR). Nunca responde 404. */
   getEligibility(): Observable<WorkerEligibility> {
     return this.http.get<WorkerEligibility>(apiUrl('worker-profile', 'me', 'eligibility'));
+  }
+
+  /**
+   * Examen final SI1: `GET /worker-profile/me/service-inactivity` (rol TRABAJADOR). Servicios sin
+   * solicitudes en los últimos 30 días. 404 si la cuenta aún no tiene perfil de trabajador.
+   */
+  getServiceInactivity(): Observable<ServiceInactivity> {
+    return this.http.get<ServiceInactivity>(apiUrl('worker-profile', 'me', 'service-inactivity'));
   }
 
   /** RF-11: `GET /worker-profile/me/photo` como Blob (con el token). 404 sin foto. */

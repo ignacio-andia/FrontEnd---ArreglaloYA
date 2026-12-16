@@ -129,3 +129,33 @@ export interface WorkerStatus {
   statusReason: string | null;
   history: WorkerStatusHistoryEntry[];
 }
+
+/**
+ * Examen final SI1. Actividad de un servicio del trabajador: sus especialidades son sus servicios
+ * y los pedidos de esa categoría publicados en su zona son sus solicitudes. `lastRequestAt` es
+ * ISO UTC o `null` si nunca hubo una; `inactive` es `true` sin solicitudes en la ventana.
+ */
+export interface ServiceActivity {
+  categoryId: string;
+  categoryName: string;
+  categoryActive: boolean;
+  requestsInWindow: number;
+  lastRequestAt: string | null;
+  daysWithoutRequests: number | null;
+  inactive: boolean;
+  message: string;
+}
+
+/**
+ * Respuesta de `GET /worker-profile/me/service-inactivity`: los servicios ya vienen ordenados
+ * (primero los inactivos). `since` es el inicio de la ventana de `windowDays` días (ISO UTC).
+ */
+export interface ServiceInactivity {
+  windowDays: number;
+  since: string;
+  zone: { id: string; name: string };
+  services: ServiceActivity[];
+  totalServices: number;
+  inactiveCount: number;
+  message: string;
+}
